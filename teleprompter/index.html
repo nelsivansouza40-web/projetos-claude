@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1118">
+<title>Teleprompter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<style>
+  :root {
+    --fundo: #0b1118; --painel: #151e29; --borda: #263243; --texto: #e7edf3; --suave: #93a3b5;
+    --destaque: #f2b32b; --acao: #1f7ae0; --perigo: #d64545;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--borda); background: var(--painel); border-radius: 8px; padding: 9px 14px; }
+  button:hover { border-color: #3b4b61; }
+  button.primario { background: var(--acao); border-color: var(--acao); color: #fff; font-weight: 700; }
+  button.perigo { color: #ffb4b4; }
+  .oculto { display: none !important; }
+
+  /* ---------- Tela de roteiros ---------- */
+  #telaEditor { display: flex; height: 100%; }
+  #lista { width: 290px; border-right: 1px solid var(--borda); display: flex; flex-direction: column; background: #0f1720; }
+  #lista header { padding: 16px; border-bottom: 1px solid var(--borda); }
+  #lista h1 { font-size: 1.15rem; margin: 0 0 12px; color: var(--destaque); letter-spacing: .5px; }
+  #lista .botoes { display: flex; gap: 8px; flex-wrap: wrap; }
+  #lista .botoes button { flex: 1; padding: 8px; font-size: .9rem; }
+  #busca { width: 100%; margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--borda); background: var(--painel); }
+  #itens { flex: 1; overflow: auto; padding: 8px; }
+  .item { padding: 10px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 4px; border: 1px solid transparent; }
+  .item:hover { background: var(--painel); }
+  .item.ativo { background: var(--painel); border-color: var(--destaque); }
+  .item b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item small { color: var(--suave); }
+  .vazio { color: var(--suave); padding: 16px; font-size: .9rem; line-height: 1.5; }
+
+  #editor { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #editor .topo { display: flex; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--borda); align-items: center; flex-wrap: wrap; }
+  #titulo { flex: 1; min-width: 180px; font-size: 1.15rem; font-weight: 700; background: transparent; border: none; border-bottom: 1px dashed var(--borda); padding: 6px 2px; }
+  #titulo:focus, #texto:focus { outline: none; border-color: var(--destaque); }
+  #texto { flex: 1; resize: none; background: transparent; border: none; padding: 20px 22px; font-size: 1.1rem; line-height: 1.6; }
+  #editor .rodape { display: flex; gap: 18px; padding: 10px 18px; border-top: 1px solid var(--borda); color: var(--suave); font-size: .88rem; flex-wrap: wrap; align-items: center; }
+  #editor .rodape .dica { margin-left: auto; }
+  #salvo { color: #6fcf97; }
+  #btnIniciar { font-size: 1.05rem; padding: 10px 22px; }
+  #voltarLista { display: none; }
+
+  @media (max-width: 760px) {
+    #telaEditor { flex-direction: column; }
+    #lista { width: 100%; height: 100%; border-right: none; }
+    #telaEditor.editando #lista { display: none; }
+    #telaEditor:not(.editando) #editor { display: none; }
+    #voltarLista { display: inline-block; }
+    #editor .rodape .dica { display: none; }
+  }
+
+  /* ---------- Tela do prompter ---------- */
+  #telaPrompter { position: fixed; inset: 0; background: #000; overflow: hidden; user-select: none; touch-action: none; }
+  #camera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  #veu { position: absolute; inset: 0; background: #000; }
+  #palco { position: absolute; inset: 0; overflow: hidden; }
+  #espelho { position: absolute; inset: 0; }
+  #rolo { position: absolute; left: 0; right: 0; top: 0; margin: 0 auto; will-change: transform; }
+  #rolo p { margin: 0 0 .7em; line-height: 1.45; font-weight: 600; white-space: pre-wrap; word-wrap: break-word; }
+  #rolo h2 { margin: 1.1em 0 .5em; font-size: .7em; text-transform: uppercase; letter-spacing: 2px; color: var(--destaque); }
+  #rolo .marca { color: var(--destaque); font-weight: 400; font-style: italic; font-size: .75em; }
+  #rolo .fim { text-align: center; color: var(--suave); font-size: .6em; padding-top: 1em; }
+  #guia { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; }
+  #guia::before, #guia::after { content: ''; position: absolute; top: -14px; border: 14px solid transparent; }
+  #guia::before { left: 6px; border-left-color: var(--destaque); }
+  #guia::after { right: 6px; border-right-color: var(--destaque); }
+  #guia .faixa { position: absolute; left: 0; right: 0; top: -0.8em; height: 1.6em; background: rgba(242,179,43,.10); border-top: 1px solid rgba(242,179,43,.35); border-bottom: 1px solid rgba(242,179,43,.35); }
+  #sombraTopo { position: absolute; left: 0; right: 0; top: 0; pointer-events: none; }
+
+  #contagem { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30vmin; font-weight: 800; color: var(--destaque); background: rgba(0,0,0,.55); pointer-events: none; }
+  #status { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center;
+    background: rgba(10,15,22,.8); border: 1px solid var(--borda); padding: 6px 14px; border-radius: 20px; font-size: .9rem; color: var(--suave); transition: opacity .4s; }
+  #status .rec { color: #ff6b6b; font-weight: 700; }
+  #progresso { position: absolute; left: 0; top: 0; height: 3px; background: var(--destaque); width: 0; }
+
+  #controles { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, rgba(5,8,12,.95) 30%); transition: opacity .4s; }
+  #controles .linha { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; max-width: 1200px; margin: 0 auto; }
+  #controles .linha + .linha { margin-top: 10px; }
+  #controles button { background: rgba(21,30,41,.9); min-width: 44px; }
+  #controles button.ligado { border-color: var(--destaque); color: var(--destaque); }
+  #btnPlay { font-size: 1.1rem; min-width: 120px !important; }
+  .ajuste { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--suave); background: rgba(21,30,41,.9); border: 1px solid var(--borda); border-radius: 8px; padding: 5px 10px; }
+  .ajuste input[type=range] { width: 110px; accent-color: var(--destaque); }
+  .ajuste output { min-width: 30px; text-align: right; color: var(--texto); }
+  .ajuste select { background: transparent; border: none; }
+  .ajuste select option { background: var(--painel); }
+  .escondido #controles, .escondido #status { opacity: 0; pointer-events: none; }
+  .escondido { cursor: none; }
+
+  #ajuda { position: absolute; inset: 0; background: rgba(0,0,0,.8); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  #ajuda .caixa { background: var(--painel); border: 1px solid var(--borda); border-radius: 12px; padding: 22px 26px; max-width: 520px; width: 100%; }
+  #ajuda h3 { margin: 0 0 12px; color: var(--destaque); }
+  #ajuda table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  #ajuda td { padding: 5px 0; border-bottom: 1px solid var(--borda); }
+  #ajuda td:first-child { color: var(--destaque); width: 42%; font-family: ui-monospace, Consolas, monospace; }
+  #ajuda button { margin-top: 16px; width: 100%; }
+</style>
+</head>
+<body>
+
+<!-- ================= Tela de roteiros ================= -->
+<div id="telaEditor">
+  <aside id="lista">
+    <header>
+      <h1>TELEPROMPTER</h1>
+      <div class="botoes">
+        <button id="btnNovo" class="primario">+ Novo roteiro</button>
+        <button id="btnImportar" title="Abrir arquivo .txt">Importar .txt</button>
+      </div>
+      <input id="busca" type="search" placeholder="Procurar roteiro...">
+      <input id="arquivo" type="file" accept=".txt,.md,text/plain" multiple class="oculto">
+    </header>
+    <div id="itens"></div>
+  </aside>
+
+  <section id="editor">
+    <div class="topo">
+      <button id="voltarLista">&larr; Roteiros</button>
+      <input id="titulo" placeholder="Título do roteiro">
+      <button id="btnExportar" title="Baixar como .txt">Baixar .txt</button>
+      <button id="btnExcluir" class="perigo">Excluir</button>
+      <button id="btnIniciar" class="primario">&#9654; Iniciar</button>
+    </div>
+    <textarea id="texto" spellcheck="true" placeholder="Cole ou escreva aqui o seu roteiro.
+
+Dicas de formatação:
+# Abertura          → linha com # vira título de bloco
+[pausa] [sorrir]    → texto entre colchetes aparece como marcação, em destaque
+Linha em branco     → separa os parágrafos"></textarea>
+    <div class="rodape">
+      <span id="contPalavras">0 palavras</span>
+      <span id="contTempo">~0:00 de leitura</span>
+      <span id="salvo"></span>
+      <span class="dica">Salvo automaticamente neste aparelho</span>
+    </div>
+  </section>
+</div>
+
+<!-- ================= Tela do prompter ================= -->
+<div id="telaPrompter" class="oculto">
+  <video id="camera" class="oculto" autoplay muted playsinline></video>
+  <div id="veu"></div>
+  <div id="palco">
+    <div id="espelho">
+      <div id="rolo"></div>
+      <div id="guia"><div class="faixa"></div></div>
+    </div>
+  </div>
+  <div id="progresso"></div>
+  <div id="contagem" class="oculto">3</div>
+  <div id="status"><span id="stTempo">00:00</span><span id="stRestante">resta ~0:00</span><span id="stRec" class="rec oculto">&#9679; GRAVANDO</span></div>
+
+  <div id="controles">
+    <div class="linha">
+      <button id="btnSair" title="Voltar ao editor (Esc)">&larr; Sair</button>
+      <button id="btnInicio" title="Voltar ao começo (Home)">&#8676; Início</button>
+      <button id="btnVoltar" title="Voltar um trecho (&larr;)">&#9194;</button>
+      <button id="btnPlay" class="primario">&#9654; Iniciar</button>
+      <button id="btnAvancar" title="Avançar um trecho (&rarr;)">&#9193;</button>
+      <button id="btnTela" title="Tela cheia (F)">&#9974; Tela cheia</button>
+      <button id="btnAjuda" title="Atalhos (H)">?</button>
+    </div>
+    <div class="linha">
+      <label class="ajuste">Velocidade <input id="rVel" type="range" min="1" max="40" step="1"><output id="oVel"></output></label>
+      <label class="ajuste">Letra <input id="rFonte" type="range" min="24" max="160" step="2"><output id="oFonte"></output></label>
+      <label class="ajuste">Largura <input id="rLargura" type="range" min="40" max="100" step="5"><output id="oLargura"></output></label>
+      <label class="ajuste">Guia <input id="rGuia" type="range" min="10" max="70" step="5"><output id="oGuia"></output></label>
+      <label class="ajuste">Contagem <select id="sContagem"><option value="0">sem</option><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option></select></label>
+      <label class="ajuste">Cores <select id="sTema">
+        <option value="branco">Branco no preto</option>
+        <option value="amarelo">Amarelo no preto</option>
+        <option value="verde">Verde no preto</option>
+        <option value="preto">Preto no branco</option>
+      </select></label>
+      <button id="btnEspelhoH" title="Espelhar na horizontal, para vidro de teleprompter (M)">&#8644; Espelhar</button>
+      <button id="btnEspelhoV" title="Inverter de cabeça para baixo">&#8645; Inverter</button>
+      <button id="btnCamera" title="Mostrar a câmera atrás do texto (C)">Câmera</button>
+      <button id="btnGravar" class="oculto" title="Gravar o vídeo pela câmera (R)">&#9679; Gravar</button>
+    </div>
+  </div>
+
+  <div id="ajuda" class="oculto">
+    <div class="caixa">
+      <h3>Atalhos de teclado</h3>
+      <table>
+        <tr><td>Espaço</td><td>Iniciar / pausar</td></tr>
+        <tr><td>&uarr; &darr;</td><td>Mais rápido / mais devagar</td></tr>
+        <tr><td>&larr; &rarr;</td><td>Voltar / avançar um trecho</td></tr>
+        <tr><td>+ &minus;</td><td>Aumentar / diminuir a letra</td></tr>
+        <tr><td>Home</td><td>Voltar ao começo</td></tr>
+        <tr><td>M</td><td>Espelhar texto</td></tr>
+        <tr><td>F</td><td>Tela cheia</td></tr>
+        <tr><td>C / R</td><td>Câmera / gravar</td></tr>
+        <tr><td>Esc</td><td>Sair</td></tr>
+        <tr><td>Roda do mouse / arrastar</td><td>Ajuste fino da posição</td></tr>
+        <tr><td>Toque na tela</td><td>Iniciar / pausar (celular e tablet)</td></tr>
+      </table>
+      <p style="color:var(--suave);font-size:.88rem;line-height:1.5;margin:14px 0 0">Controles remotos e pedais Bluetooth que enviam Espaço, setas ou Page Up/Page Down também funcionam.</p>
+      <button id="fecharAjuda" class="primario">Entendi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const CHAVE_ROTEIROS = 'teleprompter.roteiros.v1';
+  const CHAVE_AJUSTES = 'teleprompter.ajustes.v1';
+  const PALAVRAS_POR_MINUTO = 140;
+
+  // ---------------- Dados ----------------
+  const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch { return padrao; } };
+  let roteiros = ler(CHAVE_ROTEIROS, null);
+  if (!Array.isArray(roteiros)) {
+    roteiros = [{
+      id: novoId(), titulo: 'Exemplo — DDS sobre trabalho em altura', atualizado: Date.now(),
+      texto: '# Abertura\nBom dia, equipe. [pausa]\nHoje o nosso DDS é sobre trabalho em altura, a atividade que mais mata no Brasil quando o básico é ignorado.\n\n# Ponto principal\nAntes de subir, três perguntas: a permissão de trabalho está liberada? O cinto foi inspecionado? O ponto de ancoragem foi definido e aguenta a carga?\n\nSe qualquer resposta for "não", a atividade não começa. [olhar para a câmera]\n\n# Fechamento\nQuem para a tarefa por falta de condição segura não está atrasando o serviço. Está garantindo que todos voltem para casa.\n\nBom trabalho e até amanhã. [sorrir]'
+    }];
+    salvarRoteiros();
+  }
+  const padraoAjustes = { vel: 8, fonte: 64, largura: 80, guia: 35, contagem: 3, tema: 'branco', espH: false, espV: false };
+  const ajustes = Object.assign({}, padraoAjustes, ler(CHAVE_AJUSTES, {}));
+  let atualId = roteiros[0]?.id ?? null;
+
+  function novoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function salvarRoteiros() { localStorage.setItem(CHAVE_ROTEIROS, JSON.stringify(roteiros)); }
+  function salvarAjustes() { localStorage.setItem(CHAVE_AJUSTES, JSON.stringify(ajustes)); }
+  const atual = () => roteiros.find((r) => r.id === atualId);
+  const contarPalavras = (t) => (t.match(/[^\s\[\]#]+/g) || []).length;
+  const mmss = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const escapar = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------------- Editor ----------------
+  const telaEditor = $('telaEditor');
+  function desenharLista() {
+    const filtro = $('busca').value.trim().toLowerCase();
+    const lista = roteiros.slice().sort((a, b) => b.atualizado - a.atualizado)
+      .filter((r) => !filtro || (r.titulo + ' ' + r.texto).toLowerCase().includes(filtro));
+    $('itens').innerHTML = lista.length ? lista.map((r) => {
+      const p = contarPalavras(r.texto);
+      const data = new Date(r.atualizado).toLocaleDateString('pt-BR');
+      return `<div class="item${r.id === atualId ? ' ativo' : ''}" data-id="${r.id}"><b>${escapar(r.titulo || 'Sem título')}</b><small>${p} palavras · ~${mmss(p / PALAVRAS_POR_MINUTO * 60)} · ${data}</small></div>`;
+    }).join('') : `<div class="vazio">${filtro ? 'Nenhum roteiro encontrado.' : 'Nenhum roteiro ainda. Toque em "+ Novo roteiro" para começar.'}</div>`;
+  }
+  function abrir(id) {
+    atualId = id;
+    const r = atual();
+    $('titulo').value = r ? r.titulo : '';
+    $('texto').value = r ? r.texto : '';
+    $('editor').style.visibility = r ? 'visible' : 'hidden';
+    atualizarContadores();
+    desenharLista();
+  }
+  function atualizarContadores() {
+    const p = contarPalavras($('texto').value);
+    $('contPalavras').textContent = p + (p === 1 ? ' palavra' : ' palavras');
+    $('contTempo').textContent = '~' + mmss(p / PALAVRAS_POR_MINUTO * 60) + ' de leitura';
+  }
+  let tSalvar;
+  function editou() {
+    const r = atual(); if (!r) return;
+    r.titulo = $('titulo').value; r.texto = $('texto').value; r.atualizado = Date.now();
+    atualizarContadores();
+    $('salvo').textContent = '';
+    clearTimeout(tSalvar);
+    tSalvar = setTimeout(() => { salvarRoteiros(); desenharLista(); $('salvo').textContent = 'Salvo'; }, 400);
+  }
+  $('titulo').addEventListener('input', editou);
+  $('texto').addEventListener('input', editou);
+  $('busca').addEventListener('input', desenharLista);
+  $('itens').addEventListener('click', (e) => {
+    const it = e.target.closest('.item'); if (!it) return;
+    abrir(it.dataset.id); telaEditor.classList.add('editando');
+  });
+  $('voltarLista').onclick = () => telaEditor.classList.remove('editando');
+  $('btnNovo').onclick = () => {
+    const r = { id: novoId(), titulo: 'Novo roteiro', texto: '', atualizado: Date.now() };
+    roteiros.push(r); salvarRoteiros(); abrir(r.id); telaEditor.classList.add('editando');
+    $('titulo').select(); $('titulo').focus();
+  };
+  $('btnExcluir').onclick = () => {
+    const r = atual(); if (!r) return;
+    if (!confirm(`Excluir o roteiro "${r.titulo || 'Sem título'}"? Essa ação não pode ser desfeita.`)) return;
+    roteiros = roteiros.filter((x) => x.id !== r.id); salvarRoteiros();
+    telaEditor.classList.remove('editando');
+    abrir(roteiros.slice().sort((a, b) => b.atualizado - a.atualizado)[0]?.id ?? null);
+  };
+  $('btnExportar').onclick = () => {
+    const r = atual(); if (!r) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([r.texto], { type: 'text/plain;charset=utf-8' }));
+    a.download = (r.titulo || 'roteiro').replace(/[\\/:*?"<>|]+/g, '-') + '.txt';
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $('btnImportar').onclick = () => $('arquivo').click();
+  $('arquivo').onchange = async (e) => {
+    let ultimo;
+    for (const f of e.target.files) {
+      ultimo = { id: novoId(), titulo: f.name.replace(/\.(txt|md)$/i, ''), texto: await f.text(), atualizado: Date.now() };
+      roteiros.push(ultimo);
+    }
+    e.target.value = '';
+    if (ultimo) { salvarRoteiros(); abrir(ultimo.id); telaEditor.classList.add('editando'); }
+  };
+  $('btnIniciar').onclick = () => abrirPrompter();
+
+  // ---------------- Prompter ----------------
+  const tela = $('telaPrompter'), rolo = $('rolo'), palco = $('palco'), espelho = $('espelho');
+  let pos = 0, tocando = false, ultimoQuadro = 0, decorrido = 0, maxPos = 0, contando = null;
+  const pxPorSegundo = () => ajustes.vel * ajustes.fonte * 0.09; // proporcional ao tamanho da letra
+
+  function montarTexto(texto) {
+    const blocos = texto.replace(/\r/g, '').split(/\n\s*\n/);
+    let html = '';
+    for (const bloco of blocos) {
+      const linhas = bloco.split('\n');
+      let paragrafo = [];
+      const fechar = () => { if (paragrafo.length) { html += '<p>' + paragrafo.join('\n') + '</p>'; paragrafo = []; } };
+      for (const linha of linhas) {
+        if (/^\s*#/.test(linha)) { fechar(); html += '<h2>' + escapar(linha.replace(/^\s*#+\s*/, '')) + '</h2>'; }
+        else if (linha.trim()) paragrafo.push(escapar(linha).replace(/\[([^\]]+)\]/g, '<span class="marca">[$1]</span>'));
+      }
+      fechar();
+    }
+    rolo.innerHTML = (html || '<p class="fim">Roteiro vazio.</p>') + '<p class="fim">— FIM —</p>';
+  }
+
+  function aplicarAjustes() {
+    const temas = { branco: ['#ffffff', '#000'], amarelo: ['#ffe066', '#000'], verde: ['#7CFC9A', '#000'], preto: ['#111111', '#ffffff'] };
+    const [cor, fundo] = temas[ajustes.tema] || temas.branco;
+    rolo.style.color = cor;
+    $('veu').style.background = fundo;
+    $('veu').style.opacity = cameraLigada ? (ajustes.tema === 'preto' ? .6 : .55) : 1;
+    rolo.style.fontSize = ajustes.fonte + 'px';
+    rolo.style.width = ajustes.largura + '%';
+    rolo.style.padding = `0 ${Math.max(16, ajustes.fonte * .3)}px`;
+    const topoGuia = palco.clientHeight * ajustes.guia / 100;
+    $('guia').style.top = topoGuia + 'px';
+    $('guia').style.fontSize = ajustes.fonte + 'px';
+    rolo.style.paddingTop = (topoGuia - ajustes.fonte * .725) + 'px';
+    rolo.style.paddingBottom = palco.clientHeight + 'px';
+    espelho.style.transform = `scale(${ajustes.espH ? -1 : 1}, ${ajustes.espV ? -1 : 1})`;
+    $('btnEspelhoH').classList.toggle('ligado', ajustes.espH);
+    $('btnEspelhoV').classList.toggle('ligado', ajustes.espV);
+    [['rVel', 'oVel', 'vel', ''], ['rFonte', 'oFonte', 'fonte', ''], ['rLargura', 'oLargura', 'largura', '%'], ['rGuia', 'oGuia', 'guia', '%']]
+      .forEach(([r, o, k, suf]) => { $(r).value = ajustes[k]; $(o).textContent = ajustes[k] + suf; });
+    $('sContagem').value = String(ajustes.contagem);
+    $('sTema').value = ajustes.tema;
+    // Mantém a posição dentro do texto após mudar letra ou largura
+    maxPos = Math.max(0, rolo.scrollHeight - palco.clientHeight);
+    pos = Math.min(pos, maxPos);
+    desenhar();
+    salvarAjustes();
+  }
+
+  function desenhar() {
+    rolo.style.transform = `translate3d(0, ${-pos}px, 0)`;
+    const fimTexto = Math.max(1, rolo.scrollHeight - palco.clientHeight - ajustes.fonte * 2);
+    $('progresso').style.width = Math.min(100, pos / fimTexto * 100) + '%';
+    $('stTempo').textContent = mmss(decorrido).padStart(5, '0');
+    $('stRestante').textContent = 'resta ~' + mmss(Math.max(0, fimTexto - pos) / pxPorSegundo());
+  }
+
+  function quadro(t) {
+    if (!tocando) return;
+    const dt = Math.min(0.1, (t - ultimoQuadro) / 1000);
+    ultimoQuadro = t;
+    pos += pxPorSegundo() * dt;
+    decorrido += dt;
+    if (pos >= maxPos) { pos = maxPos; desenhar(); pausar(); return; }
+    desenhar();
+    requestAnimationFrame(quadro);
+  }
+
+  function tocar() {
+    if (tocando || contando) return;
+    if (pos >= maxPos) pos = 0;
+    const iniciar = () => {
+      tocando = true; ultimoQuadro = performance.now();
+      $('btnPlay').innerHTML = '&#10074;&#10074; Pausar';
+      tela.classList.add('escondido');
+      requestAnimationFrame(quadro);
+    };
+    // Contagem regressiva somente ao começar do início
+    if (ajustes.contagem > 0 && pos < 2) {
+      let n = ajustes.contagem;
+      $('contagem').textContent = n; $('contagem').classList.remove('oculto');
+      $('btnPlay').textContent = 'Cancelar';
+      contando = setInterval(() => {
+        n--;
+        if (n <= 0) { clearInterval(contando); contando = null; $('contagem').classList.add('oculto'); iniciar(); }
+        else $('contagem').textContent = n;
+      }, 1000);
+    } else iniciar();
+  }
+  function pausar() {
+    if (contando) { clearInterval(contando); contando = null; $('contagem').classList.add('oculto'); }
+    tocando = false;
+    $('btnPlay').innerHTML = pos >= maxPos ? '&#8635; Recomeçar' : '&#9654; Continuar';
+    if (pos < 2) $('btnPlay').innerHTML = '&#9654; Iniciar';
+    mostrarControles();
+  }
+  const alternar = () => (tocando || contando) ? pausar() : tocar();
+  function mover(px) { pos = Math.max(0, Math.min(maxPos, pos + px)); desenhar(); }
+  const trecho = () => palco.clientHeight * 0.3;
+
+  function abrirPrompter() {
+    const r = atual(); if (!r) return;
+    salvarRoteiros();
+    montarTexto(r.texto);
+    tela.classList.remove('oculto');
+    pos = 0; decorrido = 0;
+    aplicarAjustes();
+    pausar();
+  }
+  function fecharPrompter() {
+    pausar();
+    if (gravador && gravador.state === 'recording') gravador.stop();
+    desligarCamera();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    tela.classList.add('oculto');
+    $('ajuda').classList.add('oculto');
+  }
+
+  // Controles se escondem durante a leitura e voltam com mouse ou toque
+  let tEsconder;
+  function mostrarControles() {
+    tela.classList.remove('escondido');
+    clearTimeout(tEsconder);
+    if (tocando) tEsconder = setTimeout(() => tocando && tela.classList.add('escondido'), 2500);
+  }
+  tela.addEventListener('mousemove', mostrarControles);
+
+  // Botões
+  $('btnPlay').onclick = alternar;
+  $('btnSair').onclick = fecharPrompter;
+  $('btnInicio').onclick = () => { pos = 0; decorrido = 0; desenhar(); pausar(); };
+  $('btnVoltar').onclick = () => mover(-trecho());
+  $('btnAvancar').onclick = () => mover(trecho());
+  $('btnTela').onclick = () => document.fullscreenElement ? document.exitFullscreen() : tela.requestFullscreen?.().catch(() => {});
+  $('btnAjuda').onclick = () => $('ajuda').classList.remove('oculto');
+  $('fecharAjuda').onclick = () => $('ajuda').classList.add('oculto');
+  $('btnEspelhoH').onclick = () => { ajustes.espH = !ajustes.espH; aplicarAjustes(); };
+  $('btnEspelhoV').onclick = () => { ajustes.espV = !ajustes.espV; aplicarAjustes(); };
+  [['rVel', 'vel'], ['rFonte', 'fonte'], ['rLargura', 'largura'], ['rGuia', 'guia']].forEach(([id, k]) => {
+    $(id).addEventListener('input', (e) => { ajustes[k] = +e.target.value; aplicarAjustes(); });
+  });
+  $('sContagem').onchange = (e) => { ajustes.contagem = +e.target.value; salvarAjustes(); };
+  $('sTema').onchange = (e) => { ajustes.tema = e.target.value; aplicarAjustes(); };
+  window.addEventListener('resize', () => { if (!tela.classList.contains('oculto')) aplicarAjustes(); });
+
+  // Teclado (inclui controles remotos e pedais que enviam Page Up/Down)
+  document.addEventListener('keydown', (e) => {
+    if (tela.classList.contains('oculto')) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); abrirPrompter(); }
+      return;
+    }
+    if (e.target.tagName === 'SELECT') return;
+    const k = e.key;
+    const acoes = {
+      ' ': alternar, 'Enter': alternar, 'MediaPlayPause': alternar,
+      'ArrowUp': () => mudarVel(1), 'ArrowDown': () => mudarVel(-1),
+      'ArrowLeft': () => mover(-trecho()), 'PageUp': () => mover(-trecho()),
+      'ArrowRight': () => mover(trecho()), 'PageDown': () => mover(trecho()),
+      '+': () => mudarFonte(4), '=': () => mudarFonte(4), '-': () => mudarFonte(-4),
+      'Home': () => $('btnInicio').click(),
+      'Escape': () => $('ajuda').classList.contains('oculto') ? (document.fullscreenElement ? null : fecharPrompter()) : $('ajuda').classList.add('oculto'),
+      'm': () => $('btnEspelhoH').click(), 'f': () => $('btnTela').click(),
+      'h': () => $('btnAjuda').click(), '?': () => $('btnAjuda').click(),
+      'c': () => $('btnCamera').click(), 'r': () => cameraLigada && $('btnGravar').click(),
+    };
+    const fn = acoes[k.length === 1 ? k.toLowerCase() : k];
+    if (fn) { e.preventDefault(); fn(); if (!tocando) mostrarControles(); }
+  });
+  function mudarVel(d) { ajustes.vel = Math.max(1, Math.min(40, ajustes.vel + d)); aplicarAjustes(); mostrarControles(); }
+  function mudarFonte(d) { ajustes.fonte = Math.max(24, Math.min(160, ajustes.fonte + d)); aplicarAjustes(); }
+
+  // Roda do mouse: ajuste fino
+  palco.addEventListener('wheel', (e) => { e.preventDefault(); mover(e.deltaY * (ajustes.espV ? -1 : 1)); }, { passive: false });
+
+  // Toque: arrastar move o texto, toque curto inicia/pausa
+  let toqueY = null, toqueInicio = 0, arrastou = false;
+  palco.addEventListener('pointerdown', (e) => { toqueY = e.clientY; toqueInicio = Date.now(); arrastou = false; palco.setPointerCapture(e.pointerId); });
+  palco.addEventListener('pointermove', (e) => {
+    if (toqueY === null) return;
+    const dy = e.clientY - toqueY;
+    if (Math.abs(dy) > 6) arrastou = true;
+    if (arrastou) { mover(-dy * (ajustes.espV ? -1 : 1)); toqueY = e.clientY; }
+  });
+  palco.addEventListener('pointerup', () => {
+    if (toqueY !== null && !arrastou && Date.now() - toqueInicio < 400) alternar();
+    toqueY = null; mostrarControles();
+  });
+
+  // ---------------- Câmera e gravação ----------------
+  let cameraLigada = false, fluxo = null, gravador = null, partes = [];
+  async function ligarCamera() {
+    try {
+      fluxo = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: true });
+    } catch (err) {
+      alert('Não foi possível abrir a câmera. Verifique se o navegador tem permissão para usar câmera e microfone.\n\nObservação: a câmera só funciona quando o aplicativo é aberto por um endereço https:// ou no Chrome/Edge do computador.');
+      return;
+    }
+    $('camera').srcObject = fluxo;
+    $('camera').classList.remove('oculto');
+    cameraLigada = true;
+    $('btnCamera').classList.add('ligado');
+    $('btnGravar').classList.toggle('oculto', typeof MediaRecorder === 'undefined');
+    aplicarAjustes();
+  }
+  function desligarCamera() {
+    if (fluxo) fluxo.getTracks().forEach((t) => t.stop());
+    fluxo = null; cameraLigada = false;
+    $('camera').srcObject = null;
+    $('camera').classList.add('oculto');
+    $('btnCamera').classList.remove('ligado');
+    $('btnGravar').classList.add('oculto');
+    aplicarAjustes();
+  }
+  $('btnCamera').onclick = () => cameraLigada ? (gravador?.state === 'recording' ? alert('Pare a gravação antes de desligar a câmera.') : desligarCamera()) : ligarCamera();
+
+  $('btnGravar').onclick = () => {
+    if (gravador && gravador.state === 'recording') { gravador.stop(); return; }
+    const tipos = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+    const mimeType = tipos.find((t) => MediaRecorder.isTypeSupported?.(t)) || '';
+    gravador = new MediaRecorder(fluxo, mimeType ? { mimeType } : undefined);
+    partes = [];
+    gravador.ondataavailable = (e) => e.data.size && partes.push(e.data);
+    gravador.onstop = () => {
+      const tipo = gravador.mimeType || 'video/webm';
+      const ext = tipo.includes('mp4') ? 'mp4' : 'webm';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(partes, { type: tipo }));
+      const nome = (atual()?.titulo || 'video').replace(/[\\/:*?"<>|]+/g, '-');
+      a.download = `${nome} - ${new Date().toLocaleString('pt-BR').replace(/[/:]/g, '-').replace(', ', ' ')}.${ext}`;
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      $('btnGravar').innerHTML = '&#9679; Gravar'; $('btnGravar').classList.remove('ligado');
+      $('stRec').classList.add('oculto');
+    };
+    gravador.start(1000);
+    $('btnGravar').innerHTML = '&#9632; Parar gravação'; $('btnGravar').classList.add('ligado');
+    $('stRec').classList.remove('oculto');
+  };
+
+  // ---------------- Início ----------------
+  desenharLista();
+  abrir(atualId);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
