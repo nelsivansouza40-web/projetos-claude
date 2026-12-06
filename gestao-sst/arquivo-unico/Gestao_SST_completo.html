@@ -406,6 +406,10 @@ table.esocial td { vertical-align: top; min-width: 90px; }
 .pg-escolha summary { cursor: pointer; font-weight: 600; font-size: .85rem; color: var(--brand); }
 .pg-escolha .check-list { max-height: 180px; overflow: auto; margin-top: 6px; }
 @media (max-width: 700px) { .af-pq { grid-template-columns: 1fr; } .af-pq-n { padding-top: 0; text-align: left; } }
+.arq-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.arq-tit { font-weight: 600; font-size: .85rem; }
+.arq-lista { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.arq-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
 
 </style>
 </head>
@@ -1135,11 +1139,13 @@ const MODULOS = [
       { k: 'quem', l: 'Quem? (Who)', t: 'text', w: 2, x: 'QUEM?' },
       { k: 'onde', l: 'Onde? (Where)', t: 'text', w: 2, x: 'ONDE' },
       { k: 'como', l: 'Como? (How)', t: 'textarea', w: 2, x: 'COMO?' },
+      { k: 'acompanhamento', l: 'Forma de acompanhamento e aferição de resultados', t: 'textarea', w: 2 },
+      { k: 'origemPlano', l: 'Origem da ação', t: 'opt', opts: ['', 'PGR (inventário de riscos)', 'Análise de falha', 'Auditoria', 'Inspeção', 'Outra'] },
       { k: 'quanto', l: 'Quanto custa? (How much)', t: 'money', x: 'QUANTO?' },
       { k: 'obs', l: 'Observações', t: 'textarea', w: 4, x: 'OBS' }
     ],
     colunas: ['nome', 'prioridade', 'quem', 'prazo', 'status', '_prazoStatus', 'quanto'],
-    filtros: ['status', 'prioridade', '_prazoStatus']
+    filtros: ['status', 'prioridade', '_prazoStatus', 'origemPlano']
   },
   {
     id: 'riscos', nome: 'Inventário de riscos (PGR / LTCAT)', grupo: 'Programas', singular: 'risco', aba: 'RISCOS', chave: 'descricao',
@@ -1152,7 +1158,7 @@ const MODULOS = [
       { k: 'descricao', l: 'Perigo / agente', t: 'text', req: 1, w: 2, x: 'DESCRIÇÃO DO RISCO' },
       { k: 'fonte', l: 'Fonte geradora / circunstância', t: 'text', w: 2, x: 'FONTE GERADORA' },
       { k: 'danos', l: 'Possíveis danos ou lesões', t: 'text', w: 2, x: 'DANOS OU LESÕES' },
-      { k: 'expostos', l: 'Quantidade de expostos', t: 'num', x: 'QTD EXPOSTOS' },
+      { k: 'expostos', l: 'Quantidade de expostos', t: 'num', x: 'QTD EXPOSTOS', hint: 'Em branco: usa o efetivo atual da função' },
       { k: 'exposicao', l: 'Tipo de exposição', t: 'sel', lista: 'tiposExposicao', x: 'TEMPO OU TIPO DA EXPOSIÇÃO' },
       { k: 'controles', l: 'Controles existentes', t: 'textarea', w: 4, x: 'CONTROLES EXISTENTES' },
       { k: 'prob', l: 'Probabilidade (1 a 5)', t: 'opt', opts: ['1', '2', '3', '4', '5'], x: 'PROBABILIDADE' },
@@ -1165,7 +1171,9 @@ const MODULOS = [
       { k: 'epc', l: 'EPC existentes ou recomendados', t: 'text', w: 2, x: 'EPC' },
       { k: 'episRec', l: 'EPIs recomendados (um por linha)', t: 'textarea', w: 2, x: 'EPI RECOMENDADO', hint: 'Use a descrição do Cadastro de EPI. Vão para a Ficha de EPI e para a OSS' },
       { k: 'epiEficaz', l: 'EPI eficaz (neutraliza a exposição)?', t: 'sn', x: 'EPI EFICAZ' },
-      { k: 'medidas', l: 'Medidas de prevenção propostas', t: 'textarea', w: 4, x: 'MEDIDAS DE PREVENÇÃO' },
+      { k: 'medidas', l: 'Medidas de prevenção propostas (uma por linha)', t: 'textarea', w: 4, x: 'MEDIDAS DE PREVENÇÃO', hint: 'Cada linha vira uma ação no Plano de ação do PGR' },
+      { k: 'probRes', l: 'Probabilidade residual (após as medidas)', t: 'opt', opts: ['1', '2', '3', '4', '5'], x: 'PROBABILIDADE RESIDUAL' },
+      { k: 'sevRes', l: 'Severidade residual (após as medidas)', t: 'opt', opts: ['1', '2', '3', '4', '5'], x: 'SEVERIDADE RESIDUAL' },
       { k: 'insalubridade', l: 'Insalubridade (NR-15)', t: 'opt', opts: ['', 'Não', 'Grau mínimo (10%)', 'Grau médio (20%)', 'Grau máximo (40%)'], x: 'INSALUBRIDADE' },
       { k: 'anexoNR15', l: 'Anexo da NR-15', t: 'sel', lista: 'anexosNR15', w: 2, x: 'ANEXO NR-15', se: (r) => /grau/i.test(r.insalubridade || '') },
       { k: 'periculosidade', l: 'Periculosidade (NR-16)', t: 'opt', opts: ['', 'Não', 'Sim (30%)'], x: 'PERICULOSIDADE' },
@@ -1173,7 +1181,7 @@ const MODULOS = [
       { k: 'aposentadoria', l: 'Aposentadoria especial (LTCAT)', t: 'opt', opts: ['', 'Não', 'Sim — 15 anos', 'Sim — 20 anos', 'Sim — 25 anos'], x: 'APOSENTADORIA ESPECIAL' },
       { k: 'exames', l: 'Exames do PCMSO relacionados', t: 'text', w: 2, x: 'EXAMES PCMSO', hint: 'Separe por vírgula. Ex.: Audiometria' }
     ],
-    colunas: ['setor', 'funcao', 'tipo', 'descricao', 'prob', 'sev', '_nivel', '_classe', '_enquadramento', '_episRec'],
+    colunas: ['setor', 'funcao', 'tipo', 'descricao', '_efetivo', '_nivel', '_classe', '_classeRes', '_planoStatus', '_enquadramento', '_episRec'],
     filtros: ['setor', 'funcao', 'tipo', '_classe']
   },
   {
@@ -1445,7 +1453,7 @@ const MODULOS = [
       { k: 'local', l: 'Onde está o arquivo (pasta ou link)', t: 'text', w: 4 },
       { k: 'obs', l: 'Observações', t: 'textarea', w: 4 }
     ],
-    colunas: ['tipo', 'titulo', 'revisao', 'elaboracao', 'responsavel', '_venc', '_statusVenc'],
+    colunas: ['tipo', 'titulo', 'revisao', 'elaboracao', 'responsavel', '_venc', '_statusVenc', '_arquivo'],
     filtros: ['tipo', '_statusVenc']
   },
   {
@@ -1465,8 +1473,22 @@ const MODULOS = [
       { k: 'registro', l: 'Registro (CREA / CRM)', t: 'text' },
       { k: 'art', l: 'ART', t: 'text' }
     ],
-    colunas: ['numero', 'tipo', 'data', 'responsavel', '_venc', '_statusVenc'],
+    colunas: ['numero', 'tipo', 'data', 'responsavel', '_venc', '_statusVenc', '_arquivo'],
     filtros: ['tipo', '_statusVenc']
+  },
+  {
+    id: 'ambientes', nome: 'Caracterização dos ambientes (GHE)', grupo: 'Programas', singular: 'ambiente de trabalho', aba: 'AMBIENTES', chave: 'setor',
+    ajuda: 'NR-01, item 1.5.7.3.2, a: caracterização dos processos e ambientes de trabalho. Uma linha por setor ou grupo homogêneo de exposição (GHE). Entra no PGR impresso, antes do inventário.',
+    campos: [
+      { k: 'setor', l: 'Setor', t: 'sel', lista: 'setores', req: 1 },
+      { k: 'ghe', l: 'GHE / identificação', t: 'text' },
+      { k: 'jornada', l: 'Jornada / turnos', t: 'text', w: 2, hint: 'Ex.: 07h às 17h, 2 turnos' },
+      { k: 'descricao', l: 'Ambiente físico (área, piso, paredes, cobertura, iluminação, ventilação)', t: 'textarea', w: 4 },
+      { k: 'processos', l: 'Processos e atividades realizadas', t: 'textarea', w: 4 },
+      { k: 'equipamentos', l: 'Máquinas, equipamentos e produtos utilizados', t: 'textarea', w: 4 }
+    ],
+    colunas: ['setor', 'ghe', 'jornada', '_efetivoSetor'],
+    filtros: []
   },
   {
     id: 'analises', nome: 'Análise de falhas (causa raiz)', grupo: 'Ocorrências', singular: 'análise de falha', fem: 1, aba: 'ANALISE_FALHAS', chave: 'titulo', imprimir: 'analise',
@@ -1504,7 +1526,8 @@ const ROTULOS_CALC = {
   _qtdFuncao: 'Colaboradores na função', _conformes: 'Em dia', _trab: 'Trabalhadores', _liberados: 'Liberados',
   _situacao: 'Situação dos documentos', _pendDocs: 'Pendências', _liberacao: 'Liberação', _respostas: 'Respostas',
   _fimEstab: 'Fim da estabilidade', _troca: 'Troca prevista', _statusTroca: 'Validade do EPI entregue', _statusEstab: 'Estabilidade', _ano: 'Ano', _mes: 'Mês',
-  _enquadramento: 'NR-15 / NR-16 / LTCAT', _episRec: 'EPIs recomendados', _acoes: 'Ações'
+  _enquadramento: 'NR-15 / NR-16 / LTCAT', _episRec: 'EPIs recomendados', _acoes: 'Ações',
+  _efetivo: 'Efetivo exposto', _nivelRes: 'Nível residual', _classeRes: 'Risco residual', _planoStatus: 'Plano de ação', _efetivoSetor: 'Efetivo atual', _arquivo: 'Arquivo anexado'
 };
 
 function novoRotulo(m) { return (m.fem ? 'Nova ' : 'Novo ') + m.singular; }
@@ -5471,6 +5494,11 @@ const Demo = {
     ].forEach(([funcao, setor, tipo, descricao, danos, expostos, exposicao, controles, prob, sev]) => {
       novo('riscos', Object.assign({ funcao, setor, tipo, descricao, danos, expostos, exposicao, controles, prob: String(prob), sev: String(sev), origem: ['PGR'] }, PGR.demoParam[descricao] || {}));
     });
+    [['Produção', 'GHE 01 — Caldeiraria e solda', 'Galpão de estrutura metálica, piso de concreto, cobertura com telhas metálicas e lanternim, iluminação natural e artificial, ventilação natural.', 'Corte, dobra, solda e montagem de estruturas metálicas.', 'Prensas, dobradeiras, guilhotina, máquinas de solda MIG e eletrodo, ponte rolante.'],
+      ['Manutenção', 'GHE 02 — Manutenção', 'Oficina de alvenaria, piso de concreto, iluminação artificial, ventilação natural.', 'Manutenção mecânica e elétrica de máquinas e instalações.', 'Ferramentas manuais e elétricas, esmerilhadeira, óleos e graxas.'],
+      ['Logística', 'GHE 03 — Expedição', 'Galpão de armazenagem com docas, piso de concreto.', 'Recebimento, armazenagem, carga e descarga.', 'Empilhadeiras, paleteiras, caminhões.'],
+      ['Administração', 'GHE 04 — Escritório', 'Sala climatizada, piso cerâmico, iluminação artificial.', 'Atividades administrativas com computador.', 'Computadores e mobiliário de escritório.']]
+      .forEach(([setor, ghe, descricao, processos, equipamentos]) => novo('ambientes', { setor, ghe, jornada: '07h às 17h, segunda a sexta', descricao, processos, equipamentos }));
     [['PGR', 'Rev. 03', -300, 'Eng. de Segurança (fictício)', 'CREA 000000/D'], ['PCMSO', 'Rev. 05', -345, 'Médico do Trabalho (fictício)', 'CRM 00000'], ['LTCAT', 'Rev. 02', -400, 'Eng. de Segurança (fictício)', 'CREA 000000/D']]
       .forEach(([tipo, revisao, d, responsavel, registro]) => novo('programas', { tipo, titulo: tipo + ' — demonstração', revisao, elaboracao: dia(d), responsavel, registro, art: 'ART 0000000' }));
     novo('analises', {
@@ -6228,11 +6256,11 @@ const PGR = {
   /* parâmetros da empresa de demonstração */
   demoParam: {
     'Radiação não ionizante (arco elétrico)': { fonte: 'Processo de soldagem elétrica', avaliacao: 'Qualitativa', episRec: 'Máscara de solda com escurecimento automático\nAvental de raspa\nLuva de vaqueta', insalubridade: 'Grau médio (20%)', anexoNR15: 'Anexo 7 — Radiações não ionizantes', epiEficaz: 'Sim', origem: ['PGR', 'LTCAT'] },
-    'Fumos metálicos de solda': { fonte: 'Soldagem MIG em aço carbono', avaliacao: 'Quantitativa', intensidade: '3,2 mg/m³', limite: '5 mg/m³ (ACGIH)', tecnica: 'NHO 08 — poeiras e fumos', episRec: 'Respirador PFF2', epc: 'Exaustão localizada', insalubridade: 'Não', origem: ['PGR', 'LTCAT'], aposentadoria: 'Não' },
-    'Ruído acima de 85 dB(A)': { fonte: 'Prensas e dobradeiras', avaliacao: 'Quantitativa', intensidade: '89 dB(A)', limite: '85 dB(A) — 8 h', tecnica: 'NHO 01 (Fundacentro) — ruído', codEsocial: '02.01.001', episRec: 'Protetor auricular tipo plug', epiEficaz: 'Sim', insalubridade: 'Grau médio (20%)', anexoNR15: 'Anexo 1 — Ruído contínuo ou intermitente', aposentadoria: 'Não', origem: ['PGR', 'LTCAT'] },
-    'Partes móveis de prensas e dobradeiras': { fonte: 'Prensas e dobradeiras', episRec: 'Luva de vaqueta\nÓculos de proteção incolor\nBotina de segurança com biqueira', medidas: 'Cortina de luz e comando bimanual (NR-12)' },
+    'Fumos metálicos de solda': { medidas: 'Instalar exaustão localizada móvel nas bancadas de solda', probRes: '2', sevRes: '4', fonte: 'Soldagem MIG em aço carbono', avaliacao: 'Quantitativa', intensidade: '3,2 mg/m³', limite: '5 mg/m³ (ACGIH)', tecnica: 'NHO 08 — poeiras e fumos', episRec: 'Respirador PFF2', epc: 'Exaustão localizada', insalubridade: 'Não', origem: ['PGR', 'LTCAT'], aposentadoria: 'Não' },
+    'Ruído acima de 85 dB(A)': { medidas: 'Enclausurar o motor da prensa\nImplantar o Programa de Conservação Auditiva (PCA)', probRes: '2', sevRes: '3', fonte: 'Prensas e dobradeiras', avaliacao: 'Quantitativa', intensidade: '89 dB(A)', limite: '85 dB(A) — 8 h', tecnica: 'NHO 01 (Fundacentro) — ruído', codEsocial: '02.01.001', episRec: 'Protetor auricular tipo plug', epiEficaz: 'Sim', insalubridade: 'Grau médio (20%)', anexoNR15: 'Anexo 1 — Ruído contínuo ou intermitente', aposentadoria: 'Não', origem: ['PGR', 'LTCAT'] },
+    'Partes móveis de prensas e dobradeiras': { probRes: '1', sevRes: '5', fonte: 'Prensas e dobradeiras', episRec: 'Luva de vaqueta\nÓculos de proteção incolor\nBotina de segurança com biqueira', medidas: 'Cortina de luz e comando bimanual (NR-12)' },
     'Eletricidade (baixa tensão)': { fonte: 'Quadros e painéis elétricos', episRec: 'Luva isolante classe 0\nCapacete de segurança classe B\nBotina de segurança com biqueira', periculosidade: 'Sim (30%)', anexoNR16: 'Anexo 4 — Energia elétrica', exames: 'Eletrocardiograma' },
-    'Trabalho em altura acima de 2 m': { fonte: 'Manutenção de telhados e estruturas', episRec: 'Cinturão tipo paraquedista\nCapacete de segurança classe B', exames: 'Eletrocardiograma, Glicemia' },
+    'Trabalho em altura acima de 2 m': { medidas: 'Instalar linha de vida fixa no telhado\nPermissão de trabalho para toda atividade acima de 2 m',  fonte: 'Manutenção de telhados e estruturas', episRec: 'Cinturão tipo paraquedista\nCapacete de segurança classe B', exames: 'Eletrocardiograma, Glicemia' },
     'Óleos e graxas': { fonte: 'Manutenção mecânica', avaliacao: 'Qualitativa', episRec: 'Luva de vaqueta', insalubridade: 'Grau máximo (40%)', anexoNR15: 'Anexo 13 — Agentes químicos (qualitativo)', epiEficaz: 'Não', origem: ['PGR', 'LTCAT'] }
   }
 };
@@ -6441,7 +6469,7 @@ const Analise = {
       const p = await App.salvar('planos', {
         nome: (st.numero ? st.numero + ' — ' : '') + String(a.acao).split('\n')[0].slice(0, 80), status: a.status === 'Concluída' ? 'REALIZADO' : 'EM ABERTO',
         prioridade: '', data: D.today(), prazo: a.prazo || '', oque: a.acao, porque: 'Análise de falha ' + (st.numero || '') + ': ' + (st.causaRaiz || st.titulo || ''),
-        quem: a.responsavel || '', onde: [st.setor, st.local].filter(Boolean).join(' — '), como: a.hierarquia ? 'Hierarquia de controle: ' + a.hierarquia : '', quanto: '', obs: 'Gerado a partir da análise de falha ' + (st.numero || '')
+        quem: a.responsavel || '', onde: [st.setor, st.local].filter(Boolean).join(' — '), como: a.hierarquia ? 'Hierarquia de controle: ' + a.hierarquia : '', quanto: '', origemPlano: 'Análise de falha', acompanhamento: 'Verificar a implantação em campo e a eficácia na reincidência do evento.', obs: 'Gerado a partir da análise de falha ' + (st.numero || '')
       });
       a.plano = p.id;
     }
@@ -6607,13 +6635,13 @@ const Programas = {
       button('Importar inventário', '', () => this.importar()),
       button('Baixar modelo da planilha', '', () => this.modelo()));
     main.appendChild(head);
-    const abas = [['geral', 'Visão geral'], ['param', 'Parametrização por função'], ['pcmso', 'PCMSO × riscos'], ['docs', 'Documentos e laudos']];
+    const abas = [['geral', 'Visão geral'], ['param', 'Parametrização por função'], ['plano', 'Plano de ação do PGR'], ['pcmso', 'PCMSO × riscos'], ['docs', 'Documentos e laudos']];
     const tabs = h('<div class="tabs" role="tablist">' + abas.map(([k, l]) => '<button type="button" role="tab" data-a="' + k + '" class="' + (this.aba === k ? 'active' : '') + '" aria-selected="' + (this.aba === k) + '">' + l + '</button>').join('') + '</div>');
     $$('button', tabs).forEach((b) => b.addEventListener('click', () => { this.aba = b.dataset.a; this.pagina(); window.scrollTo(0, 0); }));
     main.appendChild(tabs);
     const corpo = h('<div></div>');
     main.appendChild(corpo);
-    ({ geral: () => this.geral(corpo), param: () => this.param(corpo), pcmso: () => this.pcmso(corpo), docs: () => this.docs(corpo) })[this.aba]();
+    ({ geral: () => this.geral(corpo), param: () => this.param(corpo), plano: () => this.plano(corpo), pcmso: () => this.pcmso(corpo), docs: () => this.docs(corpo) })[this.aba]();
     if (rolar) window.scrollTo(0, rolar);
   },
 
@@ -6624,7 +6652,8 @@ const Programas = {
       if (!d) return '<div class="tile"><div class="t-label">' + t + '</div><div class="t-value" style="font-size:1.05rem;margin:4px 0">' + this.badge('NÃO CADASTRADO', 'critical') + '</div><div class="t-sub">Cadastre em Documentos-base</div></div>';
       const q = Calc.derivar('programas', d);
       return '<div class="tile"><div class="t-label">' + t + (d.revisao ? ' · ' + esc(d.revisao) : '') + '</div><div class="t-value" style="font-size:1.05rem;margin:4px 0">' + this.badge(q._statusVenc || 'SEM VALIDADE', q._statusVenc ? '' : 'neutral') + '</div>' +
-        '<div class="t-sub">Elaborado em ' + D.br(d.elaboracao) + (q._venc ? ' · revisar até ' + D.br(q._venc) : '') + (d.responsavel ? ' · ' + esc(d.responsavel) : '') + '</div></div>';
+        '<div class="t-sub">Elaborado em ' + D.br(d.elaboracao) + (q._venc ? ' · revisar até ' + D.br(q._venc) : '') + (d.responsavel ? ' · ' + esc(d.responsavel) : '') + '</div>' +
+        '<div style="margin-top:6px">' + (Arquivos.lista(d.id).length ? '<button type="button" class="btn btn-sm" data-arq="' + d.id + '">Abrir arquivo</button> ' : '') + '<button type="button" class="btn btn-sm btn-ghost" data-doc="' + d.id + '">' + (Arquivos.lista(d.id).length ? 'Editar' : 'Anexar arquivo') + '</button></div></div>';
     }).join('');
     const F = PGR.funcoes().map((f) => {
       const R = PGR.riscosFuncao(f), cs = PGR.colabsFuncao(f), rs = PGR.resumo(R), epis = PGR.episRec(R);
@@ -6649,6 +6678,8 @@ const Programas = {
             '<td>' + (x.rs.peric.length ? this.badge('30%', 'serious') : '') + '</td><td>' + (x.rs.apos ? x.rs.apos + ' anos' : '') + '</td><td class="num">' + x.epis.length + '</td>' +
             '<td class="num">' + (x.pend ? this.badge(String(x.pend), 'critical') : (x.epis.length && x.cs.length ? this.badge('EM DIA', 'good') : '')) + '</td><td>' + (x.cs.length ? x.comOss + ' de ' + x.cs.length : '') + '</td></tr>';
         }).join('') + '</tbody></table></div>' : '<p class="muted">Cadastre colaboradores e o inventário de riscos.</p>') + '</div>';
+    $$('[data-arq]', el).forEach((b) => b.addEventListener('click', () => Arquivos.abrir(Arquivos.lista(b.dataset.arq)[0])));
+    $$('[data-doc]', el).forEach((b) => b.addEventListener('click', () => Forms.abrir('programas', (App.data.programas || []).find((x) => x.id === b.dataset.doc))));
     $$('tr[data-f]', el).forEach((tr) => tr.addEventListener('click', () => { this.funcao = tr.dataset.f; this.aba = 'param'; this.pagina(); window.scrollTo(0, 0); }));
   },
 
@@ -6796,6 +6827,7 @@ const Programas = {
     $('#pg-df', card).addEventListener('change', (e) => { this.docFuncao = e.target.value; });
     $('.toolbar', card).append(
       button('Imprimir inventário de riscos (PGR)', 'btn-primary', () => Reports.imprimir(this.htmlPGR(this.docFuncao))),
+      button('Imprimir plano de ação do PGR', '', () => Reports.imprimir(this.htmlPlanoPGR(this.docFuncao))),
       button('Imprimir LTCAT', '', () => Reports.imprimir(this.htmlLTCAT(this.docFuncao))),
       button('Imprimir quadro do PCMSO', '', () => Reports.imprimir(this.htmlPCMSO(this.docFuncao))),
       button('Documentos-base', '', () => App.ir('m:programas')));
@@ -6836,16 +6868,20 @@ const Programas = {
     const P = Config.params, F = this.funcoesDoc(filtro);
     const matriz = '<table style="width:auto"><tr><th>Probabilidade × severidade</th>' + P.sevLabels.map((l, j) => '<th>' + (j + 1) + ' — ' + esc(l) + '</th>').join('') + '</tr>' +
       P.probLabels.map((l, i) => '<tr><th>' + (i + 1) + ' — ' + esc(l) + '</th>' + P.sevLabels.map((x, j) => { const n = (i + 1) * (j + 1); return '<td style="text-align:center">' + n + ' · ' + esc(Config.classeRisco(n)) + '</td>'; }).join('') + '</tr>').join('') + '</table>';
-    const planos = (App.data.planos || []).filter((p) => p.status !== 'CANCELADO' && p.status !== 'REALIZADO').sort((a, b) => (a.prazo || '9').localeCompare(b.prazo || '9'));
+    let planos = (App.data.planos || []).filter((p) => p.status !== 'CANCELADO' && p.status !== 'REALIZADO').sort((a, b) => (a.prazo || '9').localeCompare(b.prazo || '9'));
     return '<style>@page { size: A4 landscape; margin: 8mm; }</style>' + Reports.cabecalho('PROGRAMA DE GERENCIAMENTO DE RISCOS (PGR) — INVENTÁRIO DE RISCOS OCUPACIONAIS') +
       this.identificacao('PGR') +
       '<p class="decl">Inventário de riscos elaborado conforme a NR-01, itens 1.5.4 e 1.5.7.3: identificação dos perigos, avaliação dos riscos ocupacionais com a gradação da probabilidade e da severidade, e classificação para definir as medidas de prevenção.</p>' +
-      '<h2>Critério de avaliação (matriz de risco)</h2>' + matriz +
-      F.map(({ f, R, cs }) => '<h2>' + esc(f) + ' — ' + cs.length + ' trabalhador(es) exposto(s)</h2>' +
-        '<table><tr><th>Tipo</th><th>Perigo / fator de risco</th><th>Fonte / circunstância</th><th>Possíveis danos</th><th>Exposição</th><th>Avaliação</th><th>P</th><th>S</th><th>Nível</th><th>Controles existentes</th><th>Medidas de prevenção propostas</th><th>EPIs</th></tr>' +
-        R.map((r) => '<tr><td>' + esc(r.tipo || '') + '</td><td>' + esc(r.descricao) + '</td><td>' + esc(r.fonte || '') + '</td><td>' + esc(r.danos || '') + '</td><td>' + esc(r.exposicao || '') + '</td><td>' + esc(PGR.avaliacaoTexto(r)) + '</td>' +
-          '<td>' + esc(r.prob || '') + '</td><td>' + esc(r.sev || '') + '</td><td>' + (PGR.nivel(r) ? PGR.nivel(r) + ' — ' + esc(PGR.classe(r)) : '') + '</td><td style="white-space:pre-wrap">' + esc([r.controles, r.epc].filter(Boolean).join('\n')) + '</td><td style="white-space:pre-wrap">' + esc(r.medidas || '') + '</td><td style="white-space:pre-wrap">' + esc(PGR.separar(r.episRec).join('\n')) + '</td></tr>').join('') + '</table>').join('') +
-      (filtro ? '' : '<h2>Plano de ação (NR-01, item 1.5.5.2)</h2>' + (planos.length ? '<table><tr><th>Ação</th><th>O quê</th><th>Responsável</th><th>Onde</th><th>Prazo</th><th>Situação</th></tr>' +
+      '<h2>1. Critério de avaliação (matriz de risco — NR-01, item 1.5.4.4.2)</h2>' + matriz +
+      '<h2>2. Caracterização dos processos e ambientes de trabalho (NR-01, item 1.5.7.3.2, a)</h2>' + this.ambientesHTML(filtro) +
+      '<h2>3. Inventário de riscos por função</h2>' +
+      F.map(({ f, R, cs }) => { const at = (App.data.atividades || []).find((a) => norm(a.funcao) === norm(f)); return '<h2 style="background:#f4f4f4">' + esc(f) + ' — efetivo atual: ' + cs.length + ' trabalhador(es)</h2>' +
+        (at && at.atividades ? '<table><tr><th style="width:16%">Atividades</th><td style="white-space:pre-wrap">' + esc(at.atividades) + '</td></tr></table>' : '') +
+        '<table><tr><th>Tipo</th><th>Perigo / fator de risco</th><th>Fonte / circunstância</th><th>Possíveis danos</th><th>Expostos</th><th>Exposição</th><th>Avaliação</th><th>Risco inicial (P×S)</th><th>Controles existentes</th><th>Medidas de prevenção propostas</th><th>EPIs</th><th>Risco residual</th></tr>' +
+        R.map((r) => '<tr><td>' + esc(r.tipo || '') + '</td><td>' + esc(r.descricao) + '</td><td>' + esc(r.fonte || '') + '</td><td>' + esc(r.danos || '') + '</td><td>' + esc(r.expostos != null && r.expostos !== '' ? r.expostos : PGR.efetivo(r)) + '</td><td>' + esc(r.exposicao || '') + '</td><td>' + esc(PGR.avaliacaoTexto(r)) + '</td>' +
+          '<td>' + (PGR.nivel(r) ? esc(r.prob) + '×' + esc(r.sev) + ' = ' + PGR.nivel(r) + ' — ' + esc(PGR.classe(r)) : '') + '</td><td style="white-space:pre-wrap">' + esc([r.controles, r.epc].filter(Boolean).join('\n')) + '</td><td style="white-space:pre-wrap">' + esc(r.medidas || '') + '</td><td style="white-space:pre-wrap">' + esc(PGR.separar(r.episRec).join('\n')) + '</td><td>' + (PGR.nivelRes(r) ? esc(r.probRes) + '×' + esc(r.sevRes) + ' = ' + PGR.nivelRes(r) + ' — ' + esc(PGR.classeRes(r)) : '') + '</td></tr>').join('') + '</table>'; }).join('') +
+      '<h2>4. Plano de ação do PGR (NR-01, item 1.5.5.2)</h2>' + this.tabelaPlanoPGR(filtro) +
+      (filtro ? '' : '<h2>5. Outras ações em aberto (Plano 5W2H)</h2>' + ((planos = planos.filter((p) => !p.riscoRef)).length ? '<table><tr><th>Ação</th><th>O quê</th><th>Responsável</th><th>Onde</th><th>Prazo</th><th>Situação</th></tr>' +
         planos.map((p) => '<tr><td>' + esc(p.nome) + '</td><td style="white-space:pre-wrap">' + esc(p.oque || '') + '</td><td>' + esc(p.quem || '') + '</td><td>' + esc(p.onde || '') + '</td><td>' + D.br(p.prazo) + '</td><td>' + esc(p.status || '') + '</td></tr>').join('') + '</table>' : '<p>Sem ações em aberto no Plano de ação 5W2H.</p>')) +
       this.assinatura('PGR', 'Responsável pela elaboração do PGR');
   },
@@ -7222,6 +7258,222 @@ const Programas = {
   Modal.open = function (o) { $('.modal-box').classList.remove('wide'); return open0.call(this, o); };
 })();
 
+/* ---------------- Arquivos anexados aos documentos (PDF do PGR, PCMSO, LTCAT, laudos) ----------------
+ * O arquivo é guardado no banco do navegador em partes (módulo interno "anexos"),
+ * como as fotos do DDS, e vai junto no backup e na sincronização da equipe. */
+const Arquivos = {
+  LIMITE_MB: 15,
+  AVISO_MB: 5,
+  lista(ref) {
+    const nomes = new Map();
+    (App.data.anexos || []).forEach((a) => { if (a.ref === ref && a.tipo === 'arquivo') nomes.set(a.grupo, { nome: a.nome || 'arquivo', tamanho: a.tamanho || 0, mime: a.mime || '' }); });
+    return Anexos.lista(ref, 'arquivo').map((g) => Object.assign({}, g, nomes.get(g.grupo) || {}));
+  },
+  tamanho(b) { return b >= 1048576 ? fmtNum(b / 1048576, 1) + ' MB' : fmtInt(Math.ceil(b / 1024)) + ' KB'; },
+  blob(url) {
+    const [cab, dados] = url.split(',');
+    const mime = (/data:([^;]+)/.exec(cab) || [])[1] || 'application/octet-stream';
+    const bin = atob(dados); const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  },
+  abrir(a) {
+    const url = URL.createObjectURL(this.blob(a.url));
+    const w = window.open(url, '_blank');
+    if (!w) download(a.nome, this.blob(a.url));
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  },
+  baixar(a) { download(a.nome, this.blob(a.url)); },
+  async anexar(ref, file) {
+    const mb = file.size / 1048576;
+    if (mb > this.LIMITE_MB) { toast('Arquivo com ' + fmtNum(mb, 1) + ' MB. O limite é ' + this.LIMITE_MB + ' MB: reduza o PDF (impressão em PDF com qualidade menor) e tente de novo.', 7000); return false; }
+    if (mb > this.AVISO_MB && !await confirmar('O arquivo tem ' + fmtNum(mb, 1) + ' MB. Ele deixa o backup maior e, com o trabalho em equipe ligado, demora mais para sincronizar. Anexar mesmo assim?', 'Anexar')) return false;
+    const url = await lerArquivo(file, 'dataurl');
+    await Anexos.gravar(ref, 'arquivo', url, { nome: file.name, tamanho: file.size, mime: file.type || '' });
+    toast('Arquivo anexado: ' + file.name);
+    return true;
+  },
+  /** Quadro de arquivos dentro do formulário do documento. */
+  quadro(form, base, reabrir) {
+    const box = h('<div class="w4 arq-box"><span class="arq-tit">Arquivo do documento (PDF ou outro)</span><div data-l></div></div>');
+    const lista = $('[data-l]', box);
+    if (!base.id) { lista.innerHTML = '<p class="small muted">Salve o documento primeiro; depois abra de novo para anexar o arquivo.</p>'; form.appendChild(box); return; }
+    const desenhar = () => {
+      const L = this.lista(base.id);
+      lista.innerHTML = (L.length ? '<ul class="arq-lista">' + L.map((a) => '<li><span><b>' + esc(a.nome) + '</b> <span class="small muted">' + this.tamanho(a.tamanho) + ' · ' + new Date(a.criadoEm).toLocaleDateString('pt-BR') + '</span></span>' +
+        '<span><button type="button" class="btn btn-sm" data-ab="' + a.grupo + '">Abrir</button> <button type="button" class="btn btn-sm" data-bx="' + a.grupo + '">Baixar</button> <button type="button" class="btn btn-sm btn-ghost" data-rm="' + a.grupo + '">Remover</button></span></li>').join('') + '</ul>'
+        : '<p class="small muted">Nenhum arquivo anexado.</p>') +
+        '<label class="btn btn-sm" style="margin-top:6px">Anexar arquivo<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,image/*" hidden></label>';
+      const acha = (g) => this.lista(base.id).find((a) => a.grupo === g);
+      $$('[data-ab]', lista).forEach((b) => b.addEventListener('click', () => this.abrir(acha(b.dataset.ab))));
+      $$('[data-bx]', lista).forEach((b) => b.addEventListener('click', () => this.baixar(acha(b.dataset.bx))));
+      $$('[data-rm]', lista).forEach((b) => b.addEventListener('click', async () => {
+        const a = acha(b.dataset.rm);
+        if (!await confirmar('Remover o arquivo "' + a.nome + '"?', 'Remover', true)) return reabrir();
+        await Anexos.excluirGrupo(a.grupo); toast('Arquivo removido'); reabrir();
+      }));
+      $('input[type=file]', lista).addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const ok = await this.anexar(base.id, f);
+        if ($('#modal').hidden || !document.body.contains(box)) reabrir(); else if (ok) desenhar();
+      });
+    };
+    desenhar();
+    form.appendChild(box);
+  }
+};
+
+/* ---------------- Inventário efetivo e plano de ação do PGR ---------------- */
+Object.assign(PGR, {
+  /** Efetivo atual exposto: colaboradores ativos da função (ou do setor, quando o risco não tem função). */
+  efetivo(r) {
+    const A = Matriz.ativos();
+    if (r.funcao) return A.filter((c) => norm(c.funcao) === norm(r.funcao) && (!r.setor || !c.setor || norm(c.setor) === norm(r.setor) || !A.some((x) => norm(x.funcao) === norm(r.funcao) && norm(x.setor) === norm(r.setor)))).length;
+    return r.setor ? A.filter((c) => norm(c.setor) === norm(r.setor)).length : 0;
+  },
+  nivelRes(r) { const p = toNum(r.probRes), s = toNum(r.sevRes); return p && s ? p * s : null; },
+  classeRes(r) { return Config.classeRisco(this.nivelRes(r)); },
+  medidas(r) { return this.separar(r.medidas); },
+  planosDoRisco(r) { return (App.data.planos || []).filter((p) => p.riscoRef === r.id); },
+  planoDaMedida(r, m) { return this.planosDoRisco(r).find((p) => norm(p.oque) === norm(m)) || null; },
+  PRAZO: { extremo: 30, alto: 60, moderado: 120, baixo: 180, trivial: 365 },
+  PRIOR: { extremo: 'Urgente', alto: 'Alta', moderado: 'Média', baixo: 'Baixa', trivial: 'Baixa' },
+  hierarquia(m) {
+    const t = norm(m);
+    if (/elimin|retirar|suprimir/.test(t)) return 'Eliminação';
+    if (/substitu|trocar/.test(t)) return 'Substituição';
+    if (/enclausur|exaust|protec|cortina|intertrav|barreira|guarda|isolament|ventila|bimanual|linha de vida|sensor|enclaus/.test(t)) return 'Controle de engenharia';
+    if (/\bepi\b|protetor|luva|respirador|mascara|oculos|cinturao|botina|capacete|avental/.test(t)) return 'EPI';
+    return 'Controle administrativo';
+  }
+});
+
+Object.assign(Programas, {
+  /* ----- aba: plano de ação do PGR ----- */
+  plano(el) {
+    const R = PGR.ordenar(App.data.riscos || []).sort((a, b) => (PGR.nivel(b) || 0) - (PGR.nivel(a) || 0));
+    const linhas = [];
+    R.forEach((r) => {
+      const ms = PGR.medidas(r);
+      if (!ms.length) { if ((PGR.nivel(r) || 0) >= 9) linhas.push({ r, m: '', p: null }); return; }
+      ms.forEach((m) => linhas.push({ r, m, p: PGR.planoDaMedida(r, m) }));
+    });
+    const com = linhas.filter((x) => x.p), sem = linhas.filter((x) => x.m && !x.p), semMedida = linhas.filter((x) => !x.m);
+    const st = (p) => Calc.derivar('planos', p)._prazoStatus;
+    const realiz = com.filter((x) => x.p.status === 'REALIZADO').length, atras = com.filter((x) => st(x.p) === 'ATRASADO').length;
+    el.innerHTML = '<div class="notice">Plano de ação do PGR (NR-01, itens 1.5.5.2.1 e 1.5.5.2.2): cada medida de prevenção do inventário vira uma ação com responsável, cronograma e forma de acompanhamento e aferição de resultados. As ações ficam no Plano de ação 5W2H, marcadas com a origem "PGR".</div>' +
+      '<div class="tiles">' +
+      '<div class="tile"><div class="t-label">Medidas propostas</div><div class="t-value">' + fmtInt(com.length + sem.length) + '</div><div class="t-sub">' + fmtInt(sem.length) + ' ainda sem ação no plano</div></div>' +
+      '<div class="tile"><div class="t-label">Ações realizadas</div><div class="t-value">' + fmtInt(realiz) + '</div><div class="t-sub">de ' + fmtInt(com.length) + ' no plano</div></div>' +
+      '<div class="tile"><div class="t-label">Ações atrasadas</div><div class="t-value" style="color:' + (atras ? 'var(--critical-ink)' : 'inherit') + '">' + fmtInt(atras) + '</div><div class="t-sub">prazo vencido</div></div>' +
+      '<div class="tile"><div class="t-label">Riscos moderados ou maiores sem medida</div><div class="t-value" style="color:' + (semMedida.length ? 'var(--critical-ink)' : 'inherit') + '">' + fmtInt(semMedida.length) + '</div><div class="t-sub">preencha "Medidas de prevenção propostas"</div></div></div>';
+    const card = h('<div class="card" style="margin-top:14px"><div class="toolbar" style="margin-bottom:10px"></div></div>');
+    $('.toolbar', card).append(
+      button('Gerar ações para as medidas sem plano (' + sem.length + ')', 'btn-primary', () => this.gerarPlanos(sem)),
+      button('Imprimir plano de ação (cronograma)', '', () => Reports.imprimir(this.htmlPlanoPGR())),
+      button('Ver Plano de ação 5W2H', '', () => App.ir('m:planos')));
+    if (!linhas.length) card.appendChild(h('<p class="muted">Nenhuma medida de prevenção no inventário. Preencha o campo "Medidas de prevenção propostas" de cada risco.</p>'));
+    else {
+      const t = h('<div class="table-wrap"><table class="data"><thead><tr><th>Função / setor</th><th>Risco</th><th>Risco inicial</th><th>Medida de prevenção</th><th>Responsável</th><th>Prazo</th><th>Situação</th><th>Risco residual</th><th></th></tr></thead><tbody>' +
+        linhas.map((x, i) => {
+          const r = x.r, cl = PGR.classe(r), cr = PGR.classeRes(r);
+          return '<tr><td>' + esc(r.funcao || ('setor ' + (r.setor || ''))) + '</td><td>' + esc((r.tipo ? r.tipo + ' — ' : '') + r.descricao) + '</td><td>' + (cl ? this.badge(cl.toUpperCase()) : '') + '</td>' +
+            '<td>' + (x.m ? esc(x.m) : this.badge('DEFINIR MEDIDA', 'critical')) + '</td>' +
+            '<td>' + esc(x.p ? x.p.quem || '' : '') + '</td><td>' + (x.p ? D.br(x.p.prazo) : '') + '</td>' +
+            '<td>' + (x.p ? this.badge(x.p.status === 'REALIZADO' ? 'REALIZADO' : st(x.p) || x.p.status) : x.m ? this.badge('SEM AÇÃO', 'warning') : '') + '</td>' +
+            '<td>' + (cr ? this.badge(cr.toUpperCase()) : '<span class="small muted">não reavaliado</span>') + '</td>' +
+            '<td>' + (x.p ? '<button type="button" class="btn btn-sm" data-pl="' + x.p.id + '">Abrir</button>' : x.m ? '<button type="button" class="btn btn-sm" data-cr="' + i + '">Criar ação</button>' : '<button type="button" class="btn btn-sm" data-rk="' + r.id + '">Editar risco</button>') + '</td></tr>';
+        }).join('') + '</tbody></table></div>');
+      $$('[data-pl]', t).forEach((b) => b.addEventListener('click', () => Forms.abrir('planos', (App.data.planos || []).find((p) => p.id === b.dataset.pl))));
+      $$('[data-cr]', t).forEach((b) => b.addEventListener('click', () => this.gerarPlanos([linhas[Number(b.dataset.cr)]], true)));
+      $$('[data-rk]', t).forEach((b) => b.addEventListener('click', () => Forms.abrir('riscos', (App.data.riscos || []).find((r) => r.id === b.dataset.rk))));
+      card.appendChild(t);
+      card.appendChild(h('<p class="small muted">Prazo sugerido pelo nível do risco: extremo 30 dias, alto 60, moderado 120, baixo 180 e trivial 365. Ajuste responsável e prazo em cada ação. Quando as ações de um risco forem concluídas, reavalie o risco residual no inventário.</p>'));
+    }
+    el.appendChild(card);
+  },
+  async gerarPlanos(itens, abrir) {
+    itens = itens.filter((x) => x.m && !x.p);
+    if (!itens.length) { toast('Todas as medidas já têm ação no plano.'); return; }
+    if (!abrir && !await confirmar('Criar ' + itens.length + ' ação(ões) no Plano de ação 5W2H, uma para cada medida de prevenção do inventário?', 'Criar')) return;
+    const regs = itens.map(({ r, m }) => {
+      const k = norm(PGR.classe(r)) || 'moderado';
+      return {
+        nome: 'PGR — ' + (r.funcao || r.setor || '') + ': ' + m.slice(0, 70), status: 'EM ABERTO', prioridade: PGR.PRIOR[k] || 'Média', data: D.today(), prazo: D.addDays(D.today(), PGR.PRAZO[k] || 120),
+        oque: m, porque: 'Risco ' + (PGR.classe(r) || '').toLowerCase() + ' no inventário do PGR: ' + (r.tipo ? r.tipo + ' — ' : '') + r.descricao + (r.danos ? ' (' + r.danos + ')' : ''),
+        quem: '', onde: [r.setor, r.funcao].filter(Boolean).join(' — '), como: 'Hierarquia de controle: ' + PGR.hierarquia(m), quanto: '',
+        acompanhamento: 'Verificação em campo após a implantação, registro de evidência e reavaliação do risco residual no inventário.', origemPlano: 'PGR (inventário de riscos)', riscoRef: r.id
+      };
+    });
+    const salvos = await this.salvarVarios('planos', regs);
+    toast(salvos.length + ' ação(ões) criada(s) no plano. Defina os responsáveis.');
+    if (abrir && salvos.length === 1) Forms.abrir('planos', (App.data.planos || []).find((p) => p.id === salvos[0].id));
+  },
+  linhasPlanoPGR(filtro) {
+    const R = (App.data.riscos || []).filter((r) => !filtro || norm(r.funcao) === norm(filtro));
+    const ids = new Map(R.map((r) => [r.id, r]));
+    return (App.data.planos || []).filter((p) => ids.has(p.riscoRef) && p.status !== 'CANCELADO').map((p) => ({ p, r: ids.get(p.riscoRef) }))
+      .sort((a, b) => (a.p.prazo || '9').localeCompare(b.p.prazo || '9'));
+  },
+  tabelaPlanoPGR(filtro) {
+    const L = this.linhasPlanoPGR(filtro);
+    if (!L.length) return '<p>Nenhuma ação do PGR no plano. Gere as ações na aba "Plano de ação do PGR".</p>';
+    return '<table><tr><th style="width:3%">Nº</th><th>Função / setor</th><th>Perigo / risco</th><th>Risco inicial</th><th>Medida de prevenção (o quê)</th><th>Como</th><th>Responsável</th><th>Início</th><th>Prazo</th><th>Situação</th><th>Acompanhamento e aferição de resultados</th><th>Risco residual</th></tr>' +
+      L.map(({ p, r }, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(r.funcao || r.setor || '') + '</td><td>' + esc((r.tipo ? r.tipo + ' — ' : '') + r.descricao) + '</td><td>' + (PGR.nivel(r) ? PGR.nivel(r) + ' — ' + esc(PGR.classe(r)) : '') + '</td>' +
+        '<td style="white-space:pre-wrap">' + esc(p.oque || '') + '</td><td>' + esc(p.como || '') + '</td><td>' + esc(p.quem || '') + '</td><td>' + D.br(p.data) + '</td><td>' + D.br(p.prazo) + '</td>' +
+        '<td>' + esc(p.status === 'REALIZADO' ? 'Realizado' : (Calc.derivar('planos', p)._prazoStatus || p.status || '')) + '</td><td style="white-space:pre-wrap">' + esc(p.acompanhamento || '') + '</td><td>' + (PGR.nivelRes(r) ? PGR.nivelRes(r) + ' — ' + esc(PGR.classeRes(r)) : '') + '</td></tr>').join('') + '</table>';
+  },
+  htmlPlanoPGR(filtro) {
+    return '<style>@page { size: A4 landscape; margin: 8mm; }</style>' + Reports.cabecalho('PGR — PLANO DE AÇÃO (CRONOGRAMA DAS MEDIDAS DE PREVENÇÃO)') + this.identificacao('PGR') +
+      '<p class="decl">Plano de ação elaborado conforme a NR-01, item 1.5.5.2: medidas de prevenção a serem introduzidas, aprimoradas ou mantidas, com cronograma, responsáveis e formas de acompanhamento e aferição de resultados.</p>' +
+      this.tabelaPlanoPGR(filtro) + this.assinatura('PGR', 'Responsável pelo PGR');
+  },
+  ambientesHTML(filtro) {
+    let A = (App.data.ambientes || []).slice().sort((a, b) => String(a.setor).localeCompare(String(b.setor)));
+    if (filtro) { const setores = new Set(PGR.colabsFuncao(filtro).map((c) => norm(c.setor))); A = A.filter((a) => setores.has(norm(a.setor))); }
+    if (!A.length) return '<p>Cadastre a caracterização dos ambientes em "PGR / PCMSO / LTCAT → Caracterização dos ambientes".</p>';
+    return A.map((a) => '<table><tr><th style="width:18%">Setor / GHE</th><td><b>' + esc(a.setor || '') + '</b>' + (a.ghe ? ' — ' + esc(a.ghe) : '') + '</td><th style="width:14%">Efetivo atual</th><td style="width:8%">' + Matriz.ativos().filter((c) => norm(c.setor) === norm(a.setor)).length + '</td><th style="width:10%">Jornada</th><td style="width:16%">' + esc(a.jornada || '') + '</td></tr>' +
+      (a.descricao ? '<tr><th>Ambiente físico</th><td colspan="5" style="white-space:pre-wrap">' + esc(a.descricao) + '</td></tr>' : '') +
+      (a.processos ? '<tr><th>Processos e atividades</th><td colspan="5" style="white-space:pre-wrap">' + esc(a.processos) + '</td></tr>' : '') +
+      (a.equipamentos ? '<tr><th>Máquinas, equipamentos e produtos</th><td colspan="5" style="white-space:pre-wrap">' + esc(a.equipamentos) + '</td></tr>' : '') + '</table>').join('');
+  }
+});
+
+(function () {
+  const derivar1 = Calc.derivar;
+  Calc.derivar = function (mod, r) {
+    const o = derivar1.call(this, mod, r);
+    if (mod === 'riscos') {
+      o._efetivo = PGR.efetivo(r);
+      o._nivelRes = PGR.nivelRes(r);
+      o._classeRes = PGR.classeRes(r);
+      const ms = PGR.medidas(r), ps = PGR.planosDoRisco(r).filter((p) => p.status !== 'CANCELADO');
+      o._planoStatus = ps.length ? ps.filter((p) => p.status === 'REALIZADO').length + ' de ' + ps.length + ' realizada(s)' : ms.length ? 'SEM AÇÃO' : '';
+    }
+    if (mod === 'ambientes') o._efetivoSetor = Matriz.ativos().filter((c) => norm(c.setor) === norm(r.setor)).length;
+    if (mod === 'programas' || mod === 'laudos') { const a = Arquivos.lista(r.id); o._arquivo = a.length ? a.map((x) => x.nome).join(', ') : ''; }
+    return o;
+  };
+  const extras1 = Forms.extras;
+  Forms.extras = function (mod, form, base) {
+    extras1.call(this, mod, form, base);
+    if (mod === 'programas' || mod === 'laudos') Arquivos.quadro(form, base, () => Forms.abrir(mod, (App.data[mod] || []).find((x) => x.id === base.id) || base));
+    if (mod === 'riscos' && base.id) {
+      const ef = PGR.efetivo(base);
+      const lab = $('[data-campo="expostos"]', form);
+      if (lab) { const hnt = lab.querySelector('.hint') || lab.appendChild(h('<span class="hint"></span>')); hnt.textContent = 'Efetivo atual da função: ' + ef + ' colaborador(es) ativo(s). Em branco, o inventário usa o efetivo atual.'; }
+    }
+  };
+  // ao excluir um documento, apaga também o arquivo anexado
+  document.addEventListener('DOMContentLoaded', () => {
+    const excluir0 = App.excluir;
+    App.excluir = async function (mod, id) {
+      if (mod === 'programas' || mod === 'laudos') await Anexos.excluirDoRegistro(id);
+      return excluir0.call(this, mod, id);
+    };
+  });
+})();
+
 </script>
   <script>
 /*
@@ -7318,7 +7570,7 @@ const NAV = [
   ['EPI', [['m:epis', 'Cadastro de EPI'], ['m:movepi', 'Movimentação de EPI'], ['periodicidade', 'Controle de periodicidade'], ['fichaepi', 'Ficha de EPI / uniforme']]],
   ['Ocorrências', [['m:acidentes', 'Acidentes'], ['m:desvios', 'Desvios e incidentes'], ['m:analises', 'Análise de falhas (causa raiz)'], ['m:auditorias', 'Auditorias']]],
   ['Gestão', [['m:planos', 'Plano de ação 5W2H'], ['m:documentos', 'Documentos'], ['m:oss', 'Ordem de Serviço (OSS)'], ['m:atividades', 'Atividades por função'], ['m:quimicos', 'Produtos químicos'], ['psico', 'Riscos psicossociais (NR-01)'], ['esocial', 'Dados para o eSocial']]],
-  ['PGR / PCMSO / LTCAT', [['programasview', 'Visão geral e parametrização'], ['m:riscos', 'Inventário de riscos'], ['m:programas', 'Documentos-base'], ['m:laudos', 'Laudos (insalubridade e periculosidade)']]],
+  ['PGR / PCMSO / LTCAT', [['programasview', 'Visão geral, parametrização e plano de ação'], ['m:ambientes', 'Caracterização dos ambientes'], ['m:riscos', 'Inventário de riscos'], ['m:programas', 'Documentos-base e arquivos'], ['m:laudos', 'Laudos (insalubridade e periculosidade)']]],
   ['Terceiros', [['liberacao', 'Liberação de acesso'], ['m:contratadas', 'Empresas contratadas'], ['m:terceiros', 'Trabalhadores terceiros'], ['m:docsterceiros', 'Documentos de terceiros']]],
   ['Emergência', [['m:extintores', 'Extintores'], ['m:hidrantes', 'Hidrantes']]],
   ['Equipamentos', [['m:equipamentos', 'Máquinas e equipamentos'], ['m:manutencoes', 'Manutenções'], ['m:frota', 'Frota de veículos'], ['m:preventivas', 'Controle de preventiva']]],
@@ -7763,7 +8015,7 @@ const App = {
       '<div class="card"><h2>8. Riscos psicossociais, eSocial e assinaturas</h2><p>Em <b>Riscos psicossociais (NR-01)</b>, crie uma campanha e aplique o questionário anônimo no computador, no tablet ou em papel; os fatores moderados e altos podem ser levados ao inventário de riscos. Em <b>Dados para o eSocial</b>, os eventos S-2210, S-2220 e S-2240 saem conferidos para o setor de folha enviar. Nas entregas de EPI, use <b>Salvar e colher assinatura</b>: a assinatura fica com data, hora e código de verificação, impressos na ficha.</p></div>' +
       '<div class="card"><h2>9. Indicadores</h2><p>Taxa de frequência = acidentes × 1.000.000 ÷ HHT. Taxa de gravidade = (dias perdidos + dias debitados) × 1.000.000 ÷ HHT, conforme a NBR 14280. O HHT é estimado por colaboradores ativos × jornada diária × dias trabalhados no mês × meses do período (ajuste em Configurações).</p></div>' +
       '<div class="card"><h2>10. Análise de falhas</h2><p>Em <b>Ocorrências → Análise de falhas</b>, registre a investigação com os métodos <b>5 Porquês</b>, <b>Espinha de peixe (Ishikawa, 6M)</b> e <b>Queijo suíço (Reason)</b>, com os diagramas desenhados na hora, a causa raiz e o plano de ação, que pode ser enviado ao Plano 5W2H. O botão <b>Formulário em branco</b> imprime o modelo para preencher em campo. No cadastro de um acidente ou desvio, o botão <b>Analisar causa raiz</b> abre a análise já vinculada.</p></div>' +
-      '<div class="card"><h2>11. PGR, PCMSO, LTCAT e laudos</h2><p>No <b>Inventário de riscos</b>, cadastre cada perigo ou agente por função, com avaliação, EPIs recomendados, enquadramento na NR-15 e na NR-16 e a conclusão do LTCAT (ou importe a planilha pelo modelo). Em <b>Visão geral e parametrização</b>, os riscos de cada função passam para a <b>Ficha de EPI</b> (quadro de riscos e conferência das entregas), para a <b>OSS</b> (atualizar ou criar as ordens de serviço) e para o <b>PCMSO</b> (sugestão de exames). Em <b>Documentos e laudos</b>, imprima o inventário do PGR, o LTCAT, o quadro do PCMSO e os <b>laudos de insalubridade e de periculosidade</b>, que devem ser assinados por Engenheiro de Segurança do Trabalho ou Médico do Trabalho (CLT, art. 195).</p></div>';
+      '<div class="card"><h2>11. PGR, PCMSO, LTCAT e laudos</h2><p>No <b>Inventário de riscos</b>, cadastre cada perigo ou agente por função, com avaliação, EPIs recomendados, enquadramento na NR-15 e na NR-16 e a conclusão do LTCAT (ou importe a planilha pelo modelo). Em <b>Visão geral e parametrização</b>, os riscos de cada função passam para a <b>Ficha de EPI</b> (quadro de riscos e conferência das entregas), para a <b>OSS</b> (atualizar ou criar as ordens de serviço) e para o <b>PCMSO</b> (sugestão de exames). Na aba <b>Plano de ação do PGR</b>, cada medida de prevenção vira uma ação com responsável, cronograma e forma de acompanhamento; depois das ações, reavalie o <b>risco residual</b>. Em <b>Documentos-base e arquivos</b>, anexe o PDF de cada programa e laudo. Em <b>Documentos e laudos</b>, imprima o inventário do PGR, o LTCAT, o quadro do PCMSO e os <b>laudos de insalubridade e de periculosidade</b>, que devem ser assinados por Engenheiro de Segurança do Trabalho ou Médico do Trabalho (CLT, art. 195).</p></div>';
   }
 };
 
