@@ -9,9 +9,9 @@ Faça uma vez só, no computador, com a conta Google que vai guardar os dados
    uma planilha nova em branco).
 2. Menu **Extensões → Apps Script**.
 3. Apague todo o conteúdo do arquivo `Código.gs` que aparece.
-4. Abra o código do servidor neste endereço, selecione tudo (Ctrl+A), copie
-   (Ctrl+C) e cole no editor (Ctrl+V):
-   https://raw.githubusercontent.com/nelsivansouza40-web/projetos-claude/claude/vigilant-noether-u1eqou/gestao-sst/servidor/Code.gs
+4. Abra o arquivo **Codigo_do_servidor.txt**, que veio neste pacote (dois
+   cliques abre no Bloco de Notas). Selecione tudo (Ctrl+A), copie (Ctrl+C) e
+   cole no editor do Apps Script (Ctrl+V).
 5. Clique no ícone de disquete (**Salvar projeto**). Se aparecer erro de
    sintaxe, a cópia veio incompleta: repita o passo 4.
 
@@ -39,7 +39,7 @@ Sem essa chave o servidor recusa todos os envios.
 5. Copie o **URL do app da Web** (termina em `/exec`).
 
 Para conferir, abra esse endereço no navegador. Deve aparecer:
-*"Servidor do Gestão SST funcionando. Versão 2026-10-11."*
+*"Servidor do Gestão SST funcionando. Versão 2026-11-20."*
 
 ## 4. Conectar o computador principal
 
@@ -73,6 +73,24 @@ duplicados):
   ocultas e não devem ser alteradas.
 - Para refazer as abas de consulta à mão: menu **Gestão SST → Atualizar abas de
   consulta**, na própria planilha.
+
+## Aviso de vencimentos por e-mail (opcional)
+
+Toda segunda-feira às 7h, a planilha envia por e-mail a lista do que está
+vencido e do que vence nos próximos dias, de cada empresa conectada. O sistema
+manda a lista atualizada a cada sincronização (no máximo a cada 6 horas).
+
+1. No Apps Script, em **Configurações do projeto → Propriedades do script**,
+   adicione `EMAIL_AVISOS` com os e-mails que vão receber, separados por
+   vírgula (exemplo: `sesmt@empresa.com.br, gerente@empresa.com.br`).
+2. Abra a planilha e use o menu **Gestão SST → Agendar aviso toda
+   segunda-feira**. Na primeira vez, o Google pede autorização para enviar
+   e-mails em seu nome: aceite.
+3. Para testar na hora: **Gestão SST → Enviar aviso de vencimentos agora**.
+
+Se o código do servidor for de versão anterior a 2026-11-20, cole o código novo
+e reimplante (veja "Ao atualizar o código do servidor", no fim deste guia).
+Para parar os avisos, apague a propriedade `EMAIL_AVISOS`.
 
 ## Cuidados (LGPD)
 
