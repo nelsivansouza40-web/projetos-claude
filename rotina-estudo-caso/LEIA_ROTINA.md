@@ -1,7 +1,7 @@
 # Rotina "Estudo de Caso" – Prevenção Ativa
 
 ## Qual tema usar
-Fuso America/Belem. dias = (data de hoje - 2026-12-14) em dias. turno = 0 se for manhã, 1 se for tarde/noite.
+Fuso America/Belem. dias = (data de hoje - 2026-12-13) em dias. turno = 0 se for manhã, 1 se for tarde/noite.
 id = ((dias*2 + turno + 1) mod 60) + 1  -> pegar em temas.json o item com esse id.
 
 ## Como gerar
