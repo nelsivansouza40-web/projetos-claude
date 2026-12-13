@@ -1,0 +1,422 @@
+[
+ {
+  "id": 1,
+  "titulo": "O resgate que virou vítima",
+  "nr": "NR-33 · ESPAÇO CONFINADO",
+  "cenario": "tanque",
+  "caso": "Trabalhador desmaia no tanque por falta de oxigênio; colega desce sem proteção e também desmaia."
+ },
+ {
+  "id": 2,
+  "titulo": "A calha veio junto",
+  "nr": "NR-35 · ANCORAGEM",
+  "cenario": "telhado",
+  "caso": "Trabalhador prende o talabarte na calha; ao escorregar, a calha arranca junto."
+ },
+ {
+  "id": 3,
+  "titulo": "O painel estava desligado?",
+  "nr": "NR-10 · BLOQUEIO",
+  "cenario": "painel",
+  "caso": "Eletricista confia que o painel está desligado, não testa ausência de tensão e sofre choque."
+ },
+ {
+  "id": 4,
+  "titulo": "O cadeado que ninguém colocou",
+  "nr": "NR-12 · BLOQUEIO E ETIQUETAGEM",
+  "cenario": "maquina",
+  "caso": "Mecânico faz manutenção em máquina sem bloqueio; colega religa sem saber."
+ },
+ {
+  "id": 5,
+  "titulo": "O andaime sem guarda-corpo",
+  "nr": "NR-18 · ANDAIMES",
+  "cenario": "andaime",
+  "caso": "Pedreiro cai de andaime montado sem guarda-corpo e sem travamento."
+ },
+ {
+  "id": 6,
+  "titulo": "A escada emprestada",
+  "nr": "NR-35 · ESCADAS",
+  "cenario": "escada",
+  "caso": "Escada portátil com degrau trincado e sem amarração desliza durante o uso."
+ },
+ {
+  "id": 7,
+  "titulo": "O balde de produto sem rótulo",
+  "nr": "NR-26 · ROTULAGEM",
+  "cenario": "quimico",
+  "caso": "Trabalhador mistura produto sem rótulo com cloro e inala gás tóxico."
+ },
+ {
+  "id": 8,
+  "titulo": "A vala que desmoronou",
+  "nr": "NR-18 · ESCAVAÇÕES",
+  "cenario": "escavacao",
+  "caso": "Vala profunda sem escoramento desaba sobre trabalhador."
+ },
+ {
+  "id": 9,
+  "titulo": "O ponto cego da carregadeira",
+  "nr": "NR-22 · MINERAÇÃO",
+  "cenario": "maquina",
+  "caso": "Pedestre entra no ponto cego de carregadeira em manobra de ré."
+ },
+ {
+  "id": 10,
+  "titulo": "A luva que puxou a mão",
+  "nr": "NR-12 · MÁQUINAS",
+  "cenario": "maquina",
+  "caso": "Operador usa luva perto de eixo rotativo; a luva enrosca e puxa a mão."
+ },
+ {
+  "id": 11,
+  "titulo": "O protetor auricular no bolso",
+  "nr": "NR-15 · RUÍDO",
+  "cenario": "maquina",
+  "caso": "Operador acha que se acostumou ao ruído e desenvolve perda auditiva."
+ },
+ {
+  "id": 12,
+  "titulo": "Só um minutinho sem óculos",
+  "nr": "NR-6 · EPI",
+  "cenario": "maquina",
+  "caso": "Trabalhador retira o óculos para esmerilhar rapidinho e uma partícula atinge o olho."
+ },
+ {
+  "id": 13,
+  "titulo": "O extintor errado",
+  "nr": "NR-23 · INCÊNDIO",
+  "cenario": "painel",
+  "caso": "Brigadista usa extintor de água em painel energizado."
+ },
+ {
+  "id": 14,
+  "titulo": "A rota de fuga trancada",
+  "nr": "NR-23 · SAÍDAS DE EMERGÊNCIA",
+  "cenario": "interno",
+  "caso": "Porta de emergência trancada com cadeado atrasa a evacuação."
+ },
+ {
+  "id": 15,
+  "titulo": "O calor que derrubou o ajudante",
+  "nr": "NR-15 · CALOR",
+  "cenario": "ceu",
+  "caso": "Ajudante desmaia por estresse térmico sem pausas e hidratação."
+ },
+ {
+  "id": 16,
+  "titulo": "A coluna que reclamou",
+  "nr": "NR-17 · ERGONOMIA",
+  "cenario": "interno",
+  "caso": "Trabalhador levanta carga pesada com a coluna curvada e sofre lesão."
+ },
+ {
+  "id": 17,
+  "titulo": "A agulha no lixo comum",
+  "nr": "NR-32 · PERFUROCORTANTES",
+  "cenario": "interno",
+  "caso": "Profissional de limpeza se fere com agulha descartada em lixo comum."
+ },
+ {
+  "id": 18,
+  "titulo": "O cilindro de gás solto",
+  "nr": "NR-13 · CILINDROS",
+  "cenario": "quimico",
+  "caso": "Cilindro sem corrente cai, quebra a válvula e vira projétil."
+ },
+ {
+  "id": 19,
+  "titulo": "A caldeira sem inspeção",
+  "nr": "NR-13 · CALDEIRAS",
+  "cenario": "tanque",
+  "caso": "Caldeira com inspeção vencida e válvula de segurança travada."
+ },
+ {
+  "id": 20,
+  "titulo": "A carga que passou por cima",
+  "nr": "NR-11 · MOVIMENTAÇÃO DE CARGAS",
+  "cenario": "maquina",
+  "caso": "Trabalhador passa sob carga suspensa durante içamento."
+ },
+ {
+  "id": 21,
+  "titulo": "A empilhadeira com carona",
+  "nr": "NR-11 · EMPILHADEIRAS",
+  "cenario": "maquina",
+  "caso": "Operador leva colega no garfo da empilhadeira e ele cai."
+ },
+ {
+  "id": 22,
+  "titulo": "O fio emendado com fita",
+  "nr": "NR-10 · INSTALAÇÕES",
+  "cenario": "painel",
+  "caso": "Extensão improvisada com emenda aquece e inicia incêndio."
+ },
+ {
+  "id": 23,
+  "titulo": "A APR feita no escritório",
+  "nr": "NR-1 · ANÁLISE DE RISCO",
+  "cenario": "ceu",
+  "caso": "APR copiada de outro serviço não previu o risco real da tarefa."
+ },
+ {
+  "id": 24,
+  "titulo": "O treinamento vencido",
+  "nr": "NR-1 · CAPACITAÇÃO",
+  "cenario": "interno",
+  "caso": "Trabalhador sem reciclagem executa tarefa crítica e erra o procedimento."
+ },
+ {
+  "id": 25,
+  "titulo": "O teto do tanque de combustível",
+  "nr": "NR-20 · INFLAMÁVEIS",
+  "cenario": "tanque",
+  "caso": "Solda perto de tanque com vapores inflamáveis sem permissão de trabalho a quente."
+ },
+ {
+  "id": 26,
+  "titulo": "A faísca do celular no posto",
+  "nr": "NR-20 · INFLAMÁVEIS",
+  "cenario": "quimico",
+  "caso": "Fonte de ignição em área classificada durante descarga de combustível."
+ },
+ {
+  "id": 27,
+  "titulo": "O cinto sem absorvedor",
+  "nr": "NR-35 · SISTEMA DE PROTEÇÃO",
+  "cenario": "andaime",
+  "caso": "Queda retida sem absorvedor de energia gera tranco que lesiona o trabalhador."
+ },
+ {
+  "id": 28,
+  "titulo": "A suspensão inerte",
+  "nr": "NR-35 · RESGATE",
+  "cenario": "andaime",
+  "caso": "Trabalhador fica pendurado no cinto e o resgate demora por falta de plano."
+ },
+ {
+  "id": 29,
+  "titulo": "O sinaleiro que saiu de cena",
+  "nr": "NR-11 · SINALIZAÇÃO DE IÇAMENTO",
+  "cenario": "maquina",
+  "caso": "Operador de guindaste perde contato com o sinaleiro e a carga atinge a estrutura."
+ },
+ {
+  "id": 30,
+  "titulo": "O pó que ninguém via",
+  "nr": "NR-15 · POEIRAS",
+  "cenario": "interno",
+  "caso": "Exposição a sílica sem proteção respiratória adequada."
+ },
+ {
+  "id": 31,
+  "titulo": "A máscara com barba",
+  "nr": "NR-6 · PROTEÇÃO RESPIRATÓRIA",
+  "cenario": "quimico",
+  "caso": "Respirador não veda por causa da barba e do ensaio de vedação não feito."
+ },
+ {
+  "id": 32,
+  "titulo": "O mato alto e a cobra",
+  "nr": "NR-31 · TRABALHO RURAL",
+  "cenario": "ceu",
+  "caso": "Trabalhador rural sem perneira é picado por serpente."
+ },
+ {
+  "id": 33,
+  "titulo": "O trator sem arco de proteção",
+  "nr": "NR-31 · MÁQUINAS AGRÍCOLAS",
+  "cenario": "maquina",
+  "caso": "Trator tomba em declive e o operador não tinha estrutura de proteção."
+ },
+ {
+  "id": 34,
+  "titulo": "O plantão da exaustão",
+  "nr": "NR-17 · ORGANIZAÇÃO DO TRABALHO",
+  "cenario": "interno",
+  "caso": "Jornada excessiva leva a erro operacional por fadiga."
+ },
+ {
+  "id": 35,
+  "titulo": "A grade de proteção removida",
+  "nr": "NR-12 · PROTEÇÕES",
+  "cenario": "maquina",
+  "caso": "Proteção fixa retirada para limpeza não foi recolocada."
+ },
+ {
+  "id": 36,
+  "titulo": "O botão de emergência escondido",
+  "nr": "NR-12 · PARADA DE EMERGÊNCIA",
+  "cenario": "maquina",
+  "caso": "Botão de emergência bloqueado por material atrasa a parada da máquina."
+ },
+ {
+  "id": 37,
+  "titulo": "O choque no chuveiro do alojamento",
+  "nr": "NR-24 · CONDIÇÕES SANITÁRIAS",
+  "cenario": "interno",
+  "caso": "Chuveiro elétrico sem aterramento em alojamento causa choque."
+ },
+ {
+  "id": 38,
+  "titulo": "O almoço no meio do produto",
+  "nr": "NR-24 · REFEITÓRIO",
+  "cenario": "quimico",
+  "caso": "Trabalhador come na área com produto químico e se contamina."
+ },
+ {
+  "id": 39,
+  "titulo": "A queda do caminhão",
+  "nr": "NR-35 · TRABALHO EM ALTURA",
+  "cenario": "maquina",
+  "caso": "Motorista cai da carroceria ao amarrar a lona sem ponto de ancoragem."
+ },
+ {
+  "id": 40,
+  "titulo": "O buraco sem tampa",
+  "nr": "NR-8 · EDIFICAÇÕES",
+  "cenario": "escavacao",
+  "caso": "Abertura no piso sem proteção e sem sinalização causa queda."
+ },
+ {
+  "id": 41,
+  "titulo": "O piso molhado sem placa",
+  "nr": "NR-8 · PISOS",
+  "cenario": "interno",
+  "caso": "Piso molhado sem sinalização provoca queda com fratura."
+ },
+ {
+  "id": 42,
+  "titulo": "O raio no campo aberto",
+  "nr": "NR-21 · TRABALHO A CÉU ABERTO",
+  "cenario": "ceu",
+  "caso": "Equipe continua trabalhando durante tempestade com raios."
+ },
+ {
+  "id": 43,
+  "titulo": "A mangueira de ar na pele",
+  "nr": "NR-12 · AR COMPRIMIDO",
+  "cenario": "maquina",
+  "caso": "Trabalhador usa ar comprimido para limpar a roupa e causa lesão."
+ },
+ {
+  "id": 44,
+  "titulo": "O EPI do colega",
+  "nr": "NR-6 · EPI",
+  "cenario": "interno",
+  "caso": "Trabalhador usa protetor auricular e respirador de outra pessoa."
+ },
+ {
+  "id": 45,
+  "titulo": "O CA vencido",
+  "nr": "NR-6 · CERTIFICADO DE APROVAÇÃO",
+  "cenario": "interno",
+  "caso": "EPI comprado sem CA válido falha durante o uso."
+ },
+ {
+  "id": 46,
+  "titulo": "A rede de proteção rasgada",
+  "nr": "NR-18 · PROTEÇÃO CONTRA QUEDAS",
+  "cenario": "andaime",
+  "caso": "Rede de proteção sem inspeção não segura o material que caiu."
+ },
+ {
+  "id": 47,
+  "titulo": "O silo que engoliu",
+  "nr": "NR-33 · SILOS",
+  "cenario": "tanque",
+  "caso": "Trabalhador entra em silo para desobstruir grãos e fica soterrado."
+ },
+ {
+  "id": 48,
+  "titulo": "O vigia que entrou",
+  "nr": "NR-33 · VIGIA",
+  "cenario": "tanque",
+  "caso": "Vigia abandona o posto e entra no espaço confinado para ajudar."
+ },
+ {
+  "id": 49,
+  "titulo": "A mina sem bloqueio",
+  "nr": "NR-22 · BLOQUEIO EM MINERAÇÃO",
+  "cenario": "maquina",
+  "caso": "Manutenção em correia transportadora sem bloqueio de energia."
+ },
+ {
+  "id": 50,
+  "titulo": "A correia que puxou",
+  "nr": "NR-22 · CORREIAS TRANSPORTADORAS",
+  "cenario": "maquina",
+  "caso": "Limpeza de rolo com correia em movimento prende o braço."
+ },
+ {
+  "id": 51,
+  "titulo": "O talude sem inspeção",
+  "nr": "NR-22 · TALUDES",
+  "cenario": "escavacao",
+  "caso": "Bancada instável sem inspeção desliza sobre a frente de lavra."
+ },
+ {
+  "id": 52,
+  "titulo": "O motorista que não descansou",
+  "nr": "NR-22 · FADIGA",
+  "cenario": "maquina",
+  "caso": "Operador de caminhão fora de estrada cochila após turno dobrado."
+ },
+ {
+  "id": 53,
+  "titulo": "A PT assinada sem ir ao local",
+  "nr": "NR-1 · PERMISSÃO DE TRABALHO",
+  "cenario": "ceu",
+  "caso": "Permissão de trabalho liberada sem verificar as condições reais."
+ },
+ {
+  "id": 54,
+  "titulo": "O quase acidente ignorado",
+  "nr": "NR-1 · GESTÃO DE RISCOS",
+  "cenario": "interno",
+  "caso": "Quase acidente não registrado se repete e vira acidente grave."
+ },
+ {
+  "id": 55,
+  "titulo": "O soldador sem biombo",
+  "nr": "NR-18 · SOLDA",
+  "cenario": "interno",
+  "caso": "Radiação da solda atinge colegas sem biombo de proteção."
+ },
+ {
+  "id": 56,
+  "titulo": "O isolamento da área que ninguém respeitou",
+  "nr": "NR-26 · SINALIZAÇÃO",
+  "cenario": "ceu",
+  "caso": "Trabalhador ultrapassa fita de isolamento e é atingido por material."
+ },
+ {
+  "id": 57,
+  "titulo": "O socorro com a mão nua",
+  "nr": "NR-32 · RISCO BIOLÓGICO",
+  "cenario": "interno",
+  "caso": "Primeiro socorro sem luvas expõe o socorrista a sangue."
+ },
+ {
+  "id": 58,
+  "titulo": "O desfibrilador trancado",
+  "nr": "PRIMEIROS SOCORROS · DEA",
+  "cenario": "interno",
+  "caso": "DEA guardado em sala trancada atrasa o atendimento de parada cardíaca."
+ },
+ {
+  "id": 59,
+  "titulo": "A brigada que nunca treinou",
+  "nr": "NR-23 · BRIGADA",
+  "cenario": "interno",
+  "caso": "Brigada sem simulado se perde na evacuação real."
+ },
+ {
+  "id": 60,
+  "titulo": "O caminhão-tanque sem aterramento",
+  "nr": "NR-20 · ELETRICIDADE ESTÁTICA",
+  "cenario": "tanque",
+  "caso": "Descarga sem aterramento gera centelha por eletricidade estática."
+ }
+]

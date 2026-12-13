@@ -1,0 +1,20 @@
+{
+  "titulo": "O resgate que virou vítima",
+  "nr": "NR-33 · ESPAÇO CONFINADO",
+  "cenas": [
+    {"tipo": "abertura", "titulo": "O resgate que virou vítima", "sub": "Espaço confinado · NR-33", "duracao": 3.2},
+    {"tipo": "personagem", "fundo": "ceu", "prop": "tanque", "pose": "aponta", "etiqueta": "LIMPEZA DO TANQUE", "legenda": "Um trabalhador entrou no tanque para limpar.", "destaques": ["tanque"], "duracao": 3.6},
+    {"tipo": "personagem", "fundo": "ceu", "prop": "tanque", "pose": "normal", "alerta": true, "etiqueta": "NÃO RESPONDE!", "legenda": "Minutos depois, parou de responder.", "destaques": ["parou"], "duracao": 3.4},
+    {"tipo": "personagem", "fundo": "ceu", "prop": "tanque", "pose": "bracos", "alerta": true, "etiqueta": "ENTROU SEM PROTEÇÃO", "legenda": "O colega desceu para ajudar e também desmaiou.", "destaques": ["colega", "desmaiou"], "duracao": 3.8},
+    {"tipo": "barras", "titulo": "Oxigênio no ar", "pose": "normal", "barras": [
+      {"rotulo": "Ar normal", "valor": 20.9, "texto": "20,9%", "cor": "#43A047"},
+      {"rotulo": "Dentro do tanque", "valor": 8, "texto": "8%", "cor": "#D62828"}],
+      "legenda": "O problema era invisível: faltava oxigênio.", "destaques": ["invisível", "oxigênio"], "duracao": 4.2},
+    {"tipo": "numero", "valor": "60%", "texto": "das mortes em espaço confinado são de quem tentou socorrer (NIOSH)", "legenda": "A vontade de ajudar vira a segunda vítima.", "destaques": ["segunda", "vítima"], "duracao": 4.0},
+    {"tipo": "lista", "modo": "x", "titulo": "O QUE FALTOU", "itens": ["Medição da atmosfera", "Permissão de Entrada", "Vigia do lado de fora", "Plano de resgate"], "legenda": "Nada disso foi feito antes da entrada.", "destaques": ["antes"], "duracao": 4.4},
+    {"tipo": "checklist", "titulo": "ENTRADA SEGURA", "itens": ["Atmosfera medida e liberada", "PET emitida e assinada", "Vigia treinado na entrada", "Resgate planejado e equipado"], "legenda": "Com a NR-33, ninguém entra sem isso.", "destaques": ["NR-33"], "duracao": 4.6},
+    {"tipo": "norma", "norma": "NR-33", "texto": "Em emergência, ninguém entra sem equipamento de resgate. O vigia aciona a equipe e não abandona o posto.", "legenda": "Quem socorre sem preparo vira vítima.", "destaques": ["preparo", "vítima"], "duracao": 4.6}
+  ],
+  "fechamento": {"frase": "Antes de entrar, pergunte:", "destaque": "o ar foi medido e o resgate está pronto?"},
+  "legenda_post": "Ele entrou para limpar o tanque. O colega desceu para ajudar. Os dois desmaiaram.\n\nEm espaço confinado, o perigo não se vê: falta de oxigênio e gases tóxicos derrubam em segundos. E a vontade de socorrer sem preparo transforma um acidente em dois.\n\nA NR-33 exige medição da atmosfera, Permissão de Entrada e Trabalho (PET), vigia e plano de resgate antes de qualquer entrada.\n\nVocê já viu alguém entrar em tanque, poço ou galeria sem medir o ar? Conta aqui.\n\n#NR33 #EspacoConfinado #SegurancaDoTrabalho #TST #PrevencaoAtiva #SST"
+}
