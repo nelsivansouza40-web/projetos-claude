@@ -164,40 +164,84 @@ def prop(c, nome, t, x=None):
         for xx in range(560, 1030, 60): c.move_to(xx, 1440); c.line_to(xx+30, 1440); c.stroke()
 
 # ---------- elementos de interface ----------
-def topo(c, nr):
+def topo(c, nr, t=1):
+    u = eout(t/0.4)
     font(c, 26); w = tw(c, nr)+44
+    c.save(); c.translate(-(1-u)*300, 0)
     rr(c, 30, 38, w, 46, 23); c.set_source_rgba(*hexc(NAVY, 0.92)); c.fill()
-    text(c, nr, 52, 70, 26, '#FFFFFF')
+    c.arc(30+w-16, 61, 5, 0, 2*math.pi); c.set_source_rgba(*hexc(ACC, 0.5+0.5*math.sin(t*5))); c.fill()
+    text(c, nr, 52, 70, 26, '#FFFFFF'); c.restore()
+    c.save(); c.translate((1-u)*400, 0)
     rr(c, 700, 38, 350, 46, 23); c.set_source_rgba(1, 1, 1, 0.95); c.fill()
     lg = LOGO
     c.save(); c.translate(712, 43); c.scale(36/lg.get_width(), 36/lg.get_height()); c.set_source_surface(lg, 0, 0); c.paint(); c.restore()
-    text(c, 'Prevenção Ativa', 760, 70, 26, NAVY)
-def faixa(c, s, cx, y, cor, size, u):
+    text(c, 'Prevenção Ativa', 760, 70, 26, NAVY); c.restore()
+def faixa(c, s, cx, y, cor, size, u, treme=0):
     if u <= 0: return
     font(c, size); w = tw(c, s)+70; h = size*1.55
     sc = 0.6+0.4*eback(u)
-    c.save(); c.translate(cx, y); c.scale(sc, sc); c.translate(-cx, -y)
+    c.save(); c.translate(cx+treme, y); c.rotate(treme*0.004); c.scale(sc, sc); c.translate(-cx, -y)
+    rr(c, cx-w/2+6, y-h/2+8, w, h, h/2); c.set_source_rgba(0, 0, 0, 0.18*cl(u*2)); c.fill()
     rr(c, cx-w/2, y-h/2, w, h, h/2); c.set_source_rgba(*hexc(cor, cl(u*2))); c.fill()
+    # brilho que atravessa a etiqueta
+    if 0 < u < 1:
+        pass
     text(c, s, cx, y+size*0.36, size, '#FFFFFF', align='c', a=cl(u*2))
     c.restore()
+def brilho(c, x, y, w, h, p):
+    """faixa de luz diagonal passando (p 0..1)."""
+    if not 0 < p < 1: return
+    c.save(); c.rectangle(x, y, w, h); c.clip()
+    xx = x-200+(w+400)*p
+    g = cairo.LinearGradient(xx-120, 0, xx+120, 0)
+    g.add_color_stop_rgba(0, 1, 1, 1, 0); g.add_color_stop_rgba(0.5, 1, 1, 1, 0.55); g.add_color_stop_rgba(1, 1, 1, 1, 0)
+    c.set_source(g); c.paint(); c.restore()
 def legenda(c, s, destaques, t0, dur, t):
-    """texto embaixo, palavra a palavra, destaques em amarelo."""
+    """palavra a palavra: cada palavra entra com 'pop'; palavra atual com caixa colorida."""
     if t < t0: return
-    size = 58; lines = wrap(c, s, size, 900); words = s.split()
-    n = len(words); k_show = int(cl((t-t0)/max(0.3, dur*0.75))*n+0.999)
+    size = 60; lines = wrap(c, s, size, 900); words = s.split()
+    n = len(words); dt = max(0.12, dur*0.75/n)
     dest = set(d.lower() for d in destaques)
-    y0 = 1640-(len(lines)-1)*72/2; idx = 0
+    y0 = 1640-(len(lines)-1)*76/2; idx = 0
+    font(c, size); space = tw(c, ' ')+14
     for li, line in enumerate(lines):
         ws = line.split(); font(c, size)
-        total = tw(c, line); x = 540-total/2
+        total = tw(c, line)+14*(len(ws)-1); x = 540-total/2; y = y0+li*76
         for w in ws:
-            word_w = tw(c, w+' ')
-            if idx < k_show:
-                key = w.strip('.,!?:;').lower() in dest
-                c.move_to(x, y0+li*72); c.text_path(w)
-                c.set_source_rgba(0.08, 0.08, 0.12, 0.95); c.set_line_width(9); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke_preserve()
-                c.set_source_rgba(*hexc(ACC if key else '#FFFFFF')); c.fill()
-            x += word_w; idx += 1
+            ww = tw(c, w)
+            age = t-(t0+idx*dt)
+            if age >= 0:
+                key = w.strip('.,!?:;"').lower() in dest
+                atual = age < dt
+                sc = 1+0.45*(1-eback(age/0.22)) if age < 0.22 else 1
+                sc = max(0.6, sc)
+                c.save(); cx = x+ww/2; cy = y-size*0.35
+                c.translate(cx, cy); c.scale(sc, sc); c.translate(-cx, -cy)
+                if atual:
+                    rr(c, x-8, y-size*0.9, ww+16, size*1.18, 14); c.set_source_rgba(*hexc(ACC, 0.95)); c.fill()
+                c.move_to(x, y); c.text_path(w)
+                c.set_line_join(cairo.LINE_JOIN_ROUND)
+                if atual:
+                    c.set_source_rgba(*hexc(NAVY)); c.fill()
+                else:
+                    c.set_source_rgba(0.06, 0.06, 0.1, 0.95); c.set_line_width(10); c.stroke_preserve()
+                    c.set_source_rgba(*hexc(ACC if key else '#FFFFFF')); c.fill()
+                c.restore()
+            x += ww+space; idx += 1
+def particulas(c, t, cor='#FFFFFF', n=26, seed=3):
+    r = random.Random(seed)
+    for i in range(n):
+        x0 = r.random()*W; sp = 20+r.random()*50; ph = r.random()*H
+        y = (ph-t*sp) % H; x = x0+math.sin(t*0.8+i)*20; rad = 2+r.random()*4
+        c.arc(x, y, rad, 0, 2*math.pi); c.set_source_rgba(*hexc(cor, 0.10+0.15*r.random())); c.fill()
+def faixas_risco(c, t, y, a=0.9):
+    c.save(); c.rectangle(0, y, W, 26); c.clip()
+    c.set_source_rgba(*hexc(ACC, a)); c.paint()
+    c.set_source_rgba(*hexc('#111111', a))
+    off = (t*120) % 60
+    for x in range(-60, W+60, 60):
+        c.move_to(x+off, y+26); c.line_to(x+off+30, y); c.line_to(x+off+56, y); c.line_to(x+off+26, y+26); c.close_path(); c.fill()
+    c.restore()
 
 # ---------- tipos de cena ----------
 def cena_personagem(c, sc, t, d):
@@ -207,88 +251,155 @@ def cena_personagem(c, sc, t, d):
     xin = 330-(1-eout(t/0.6))*500
     trabalhador(c, xin, 1460, 1.0, sc.get('pose', 'normal'), t, alerta=sc.get('alerta', False), cinto=sc.get('cinto', True))
     if sc.get('etiqueta'):
-        u = eout((t-0.5)/0.4); rr(c, 380, 560, 0, 0, 1)
-        faixa(c, sc['etiqueta'], 520, 600, NAVY, 40, u)
+        u = eout((t-0.45)/0.4)
+        tr = math.sin(t*45)*10*cl(1-(t-0.5)/0.6) if sc.get('alerta') and t > 0.5 else 0
+        faixa(c, sc['etiqueta'], 520, 600, VERMELHO if sc.get('alerta') else NAVY, 40, u, tr)
+    if sc.get('alerta'):
+        p = (math.sin(t*6)+1)/2
+        g = cairo.RadialGradient(W/2, H/2, H*0.3, W/2, H/2, H*0.75)
+        g.add_color_stop_rgba(0, 0.84, 0.16, 0.16, 0); g.add_color_stop_rgba(1, 0.84, 0.16, 0.16, 0.18+0.17*p)
+        c.rectangle(0, 0, W, H); c.set_source(g); c.fill()
+        if 0.5 < t < 0.7: c.set_source_rgba(1, 1, 1, 0.5*(1-(t-0.5)/0.2)); c.paint()
 def cena_lista(c, sc, t, d):
     fundo(c, 'interno', t)
-    faixa(c, sc['titulo'], 540, 330, VERMELHO if sc.get('modo') == 'x' else VERDE, 50, eout(t/0.4))
+    x_mode = sc.get('modo') == 'x'
+    faixa(c, sc['titulo'], 540, 330, VERMELHO if x_mode else VERDE, 50, eout(t/0.4))
     itens = sc['itens']; gap = min(150, 900/len(itens))
     for k, it in enumerate(itens):
-        u = eout((t-0.35-k*0.35)/0.35)
-        if u <= 0: continue
-        y = 520+k*gap; x = 160+(1-u)*80
-        rr(c, x-40, y-62, 860, 104, 30); c.set_source_rgba(1, 1, 1, 0.95*u); c.fill()
-        text(c, it, x, y+6, 46, NAVY, a=u)
-        cx = x+760; c.arc(cx, y-10, 34, 0, 2*math.pi)
-        c.set_source_rgba(*hexc(VERMELHO if sc.get('modo') == 'x' else VERDE, u)); c.fill()
-        c.set_source_rgba(1, 1, 1, u); c.set_line_width(8); c.set_line_cap(cairo.LINE_CAP_ROUND)
-        if sc.get('modo') == 'x':
-            c.move_to(cx-13, y-23); c.line_to(cx+13, y+3); c.move_to(cx+13, y-23); c.line_to(cx-13, y+3); c.stroke()
-        else:
-            c.move_to(cx-15, y-10); c.line_to(cx-4, y+2); c.line_to(cx+16, y-24); c.stroke()
+        tt = t-0.35-k*0.35; u = eback(tt/0.4) if tt > 0 else 0
+        if tt <= 0: continue
+        y = 520+k*gap; x = 160+(1-u)*700
+        al = cl(tt/0.2)
+        rr(c, x-34, y-56, 860, 104, 30); c.set_source_rgba(0, 0, 0, 0.08*al); c.fill()
+        rr(c, x-40, y-62, 860, 104, 30); c.set_source_rgba(1, 1, 1, 0.97*al); c.fill()
+        rr(c, x-40, y-62, 12, 104, 6); c.set_source_rgba(*hexc(VERMELHO if x_mode else VERDE, al)); c.fill()
+        text(c, it, x, y+6, 46, NAVY, a=al)
+        v = eback((tt-0.25)/0.3) if tt > 0.25 else 0
+        if v > 0:
+            cx = x+760; c.save(); c.translate(cx, y-10); c.scale(max(0.01, v), max(0.01, v)); c.rotate((1-cl(v))*-1.5)
+            c.arc(0, 0, 34, 0, 2*math.pi); c.set_source_rgba(*hexc(VERMELHO if x_mode else VERDE)); c.fill()
+            c.set_source_rgba(1, 1, 1, 1); c.set_line_width(8); c.set_line_cap(cairo.LINE_CAP_ROUND)
+            if x_mode:
+                c.move_to(-13, -13); c.line_to(13, 13); c.move_to(13, -13); c.line_to(-13, 13); c.stroke()
+            else:
+                c.move_to(-15, 0); c.line_to(-4, 12); c.line_to(16, -14); c.stroke()
+            c.restore()
 def cena_checklist(c, sc, t, d):
     fundo(c, sc.get('fundo', 'ceu'), t); chao(c, 1460, '#8E959D')
     trabalhador(c, 540, 1460, 0.85, 'normal', t)
     u = eout(t/0.4); itens = sc['itens']; h = 140+len(itens)*80
+    c.save(); c.translate(0, -(1-u)*120)
     rr(c, 80, 150, 920, h, 30); c.set_source_rgba(*hexc(NAVY, 0.95*u)); c.fill()
+    rr(c, 80, 150, 920, h, 30); c.set_source_rgba(*hexc(ACC, 0.6*u)); c.set_line_width(3); c.stroke()
     text(c, sc['titulo'], 540, 230, 46, ACC, align='c', a=u)
+    brilho(c, 80, 150, 920, 110, (t-0.3)/0.8)
     for k, it in enumerate(itens):
-        v = cl((t-0.6-k*0.55)/0.3); y = 310+k*80
-        c.arc(150, y-14, 22, 0, 2*math.pi); c.set_source_rgba(*hexc(VERDE if v > 0 else '#5A6478', u)); c.fill()
-        if v > 0:
+        tt = t-0.6-k*0.55; v = cl(tt/0.3); y = 310+k*80
+        if 0 < tt < 0.55:
+            rr(c, 110, y-52, 860, 70, 18); c.set_source_rgba(*hexc(ACC, 0.18)); c.fill()
+        r = 22*(1+0.4*math.sin(cl(tt/0.3)*math.pi)) if tt > 0 else 22
+        c.arc(150, y-14, r, 0, 2*math.pi); c.set_source_rgba(*hexc(VERDE if tt > 0 else '#5A6478', u)); c.fill()
+        if tt > 0:
             c.set_source_rgba(1, 1, 1, v); c.set_line_width(6); c.move_to(140, y-14); c.line_to(148, y-6); c.line_to(162, y-24); c.stroke()
-        text(c, it, 195, y, 38, '#FFFFFF' if v > 0 else '#8E98AB', a=u)
+        text(c, it, 195+(1-cl(tt/0.3))*20*(tt > 0), y, 38, '#FFFFFF' if tt > 0 else '#8E98AB', a=u)
+    c.restore()
 def cena_barras(c, sc, t, d):
     fundo(c, sc.get('fundo', 'ceu'), t); chao(c)
     trabalhador(c, 540, 1460, 0.9, sc.get('pose', 'normal'), t, alerta=True)
     u = eout(t/0.4); bs = sc['barras']; h = 120+len(bs)*120
+    c.save(); c.translate(0, -(1-u)*120)
     rr(c, 60, 140, 960, h, 26); c.set_source_rgba(*hexc(NAVY, 0.95*u)); c.fill()
     text(c, sc.get('titulo', ''), 100, 205, 38, '#FFFFFF', a=u)
     mx = max(b['valor'] for b in bs)
     for k, b in enumerate(bs):
         v = eout((t-0.5-k*0.5)/0.8); y = 250+k*120
         text(c, b['rotulo'], 100, y+30, 34, '#DDE3EE', a=u)
+        rr(c, 100, y+50, 760, 36, 18); c.set_source_rgba(1, 1, 1, 0.08*u); c.fill()
         rr(c, 100, y+50, 760*(b['valor']/mx)*v+8, 36, 18); c.set_source_rgba(*hexc(b.get('cor', VERMELHO), u)); c.fill()
+        brilho(c, 100, y+50, 760*(b['valor']/mx)*v+8, 36, (t-0.9-k*0.5)/0.6)
         text(c, b.get('texto', ''), 1000, y+80, 34, b.get('cor', VERMELHO), align='r', a=v)
+    c.restore()
+def _conta(valor, p):
+    import re
+    m = re.search(r'\d+([.,]\d+)?', valor)
+    if not m: return valor
+    num = float(m.group(0).replace(',', '.')); dec = len(m.group(1))-1 if m.group(1) else 0
+    cur = num*eout(p); s = f"{cur:.{dec}f}".replace('.', ',')
+    return valor[:m.start()]+s+valor[m.end():]
 def cena_numero(c, sc, t, d):
-    fundo(c, 'escuro', t)
+    fundo(c, 'escuro', t); particulas(c, t, ACC)
     u = eback((t-0.1)/0.5)
+    for k in range(3):
+        rad = 260+((t*160+k*120) % 360)
+        c.arc(540, 760, rad, 0, 2*math.pi); c.set_source_rgba(*hexc(ACC, 0.25*(1-(rad-260)/360))); c.set_line_width(4); c.stroke()
     c.save(); c.translate(540, 820); c.scale(max(0.01, u), max(0.01, u))
-    text(c, sc['valor'], 0, 90, 260, ACC, align='c'); c.restore()
+    text(c, _conta(sc['valor'], (t-0.1)/1.0), 0, 90, 260, ACC, align='c'); c.restore()
     for k, ln in enumerate(wrap(c, sc['texto'], 52, 900)):
-        text(c, ln, 540, 1060+k*70, 52, '#FFFFFF', align='c', a=cl((t-0.6)/0.4))
+        a = cl((t-0.8-k*0.15)/0.35)
+        text(c, ln, 540, 1060+k*70+(1-a)*30, 52, '#FFFFFF', align='c', a=a)
 def cena_norma(c, sc, t, d):
     fundo(c, 'interno', t)
-    u = eout(t/0.45)
-    rr(c, 80, 420, 920, 760, 36); c.set_source_rgba(1, 1, 1, u); c.fill()
-    rr(c, 80, 420, 920, 150, 36); c.set_source_rgba(*hexc(AZUL, u)); c.fill(); c.rectangle(80, 500, 920, 70); c.fill()
-    text(c, sc['norma'], 540, 520, 64, '#FFFFFF', align='c', a=u)
-    for k, ln in enumerate(wrap(c, sc['texto'], 46, 820)):
-        text(c, ln, 130, 660+k*66, 46, NAVY, a=cl((t-0.4-k*0.15)/0.3))
+    u = eback(t/0.5)
+    c.save(); c.translate(540, 800); c.scale(0.85+0.15*cl(u), 0.85+0.15*cl(u)); c.translate(-540, -800)
+    rr(c, 92, 434, 920, 760, 36); c.set_source_rgba(0, 0, 0, 0.10*cl(u)); c.fill()
+    rr(c, 80, 420, 920, 760, 36); c.set_source_rgba(1, 1, 1, cl(u)); c.fill()
+    rr(c, 80, 420, 920, 150, 36); c.set_source_rgba(*hexc(AZUL, cl(u))); c.fill(); c.rectangle(80, 500, 920, 70); c.fill()
+    text(c, sc['norma'], 540, 520, 64, '#FFFFFF', align='c', a=cl(u))
+    brilho(c, 80, 420, 920, 150, (t-0.4)/0.7)
+    # texto digitado
+    full = sc['texto']; nch = int(len(full)*cl((t-0.5)/(d*0.55)))
+    lines = wrap(c, full, 46, 820); cnt = 0
+    for k, ln in enumerate(lines):
+        vis = ln[:max(0, nch-cnt)]; cnt += len(ln)+1
+        if vis: text(c, vis, 130, 660+k*66, 46, NAVY)
+        if 0 < nch-(cnt-len(ln)-1) <= len(ln) and int(t*3) % 2 == 0:
+            font(c, 46); c.rectangle(130+tw(c, vis)+4, 660+k*66-38, 5, 46); c.set_source_rgba(*hexc(ACC)); c.fill()
+    c.restore()
 def cena_abertura(c, sc, t, d):
-    fundo(c, 'escuro', t)
+    fundo(c, 'escuro', t); particulas(c, t, ACC, 40)
+    faixas_risco(c, t, 380, cl(t/0.3)*0.9); faixas_risco(c, -t, 1430, cl(t/0.3)*0.9)
     faixa(c, 'ESTUDO DE CASO', 540, 560, VERMELHO, 46, eout(t/0.4))
+    k0 = 0
     for k, ln in enumerate(wrap(c, sc['titulo'], 96, 940)):
-        u = eout((t-0.3-k*0.15)/0.5)
-        text(c, ln, 540, 760+k*118+(1-u)*40, 96, '#FFFFFF', align='c', a=u)
+        font(c, 96); x = 540-tw(c, ln)/2; y = 760+k*118
+        for ch in ln:
+            tt = t-0.3-k0*0.035; a = cl(tt/0.25)
+            if a > 0:
+                sc_ = 1+0.6*(1-eback(tt/0.3)) if tt < 0.3 else 1
+                c.save(); cw = tw(c, ch)
+                c.translate(x+cw/2, y-35); c.scale(sc_, sc_); c.translate(-x-cw/2, -(y-35))
+                c.move_to(x, y-(1-eout(tt/0.3))*60); c.set_source_rgba(1, 1, 1, a); c.show_text(ch); c.restore()
+            x += tw(c, ch); k0 += 1
+    nl = len(wrap(c, sc['titulo'], 96, 940))
+    lw = 700*eout((t-0.9)/0.5)
+    rr(c, 540-lw/2, 760+nl*118-70, lw, 8, 4); c.set_source_rgba(*hexc(ACC)); c.fill()
+    brilho(c, 0, 640, W, nl*118+40, (t-1.3)/0.9)
     if sc.get('sub'):
         for k, ln in enumerate(wrap(c, sc['sub'], 46, 900)):
-            text(c, ln, 540, 1180+k*62, 46, ACC, align='c', a=cl((t-0.9)/0.4))
+            a = cl((t-1.1)/0.4)
+            text(c, ln, 540, 760+nl*118+10+k*62+(1-a)*25, 46, ACC, align='c', a=a)
 TIPOS = {'abertura': cena_abertura, 'personagem': cena_personagem, 'lista': cena_lista, 'checklist': cena_checklist,
          'barras': cena_barras, 'numero': cena_numero, 'norma': cena_norma}
 def fechamento(c, fc, t, d):
-    fundo(c, 'escuro', t)
-    u = eout(t/0.5); im = NELSI; sw, sh = im.get_width(), im.get_height(); k = 560/sw
-    c.save(); c.translate(540-280, 300+(1-u)*60); c.scale(k, k); c.set_source_surface(im, 0, 0); c.paint_with_alpha(u); c.restore()
+    fundo(c, 'escuro', t); particulas(c, t, ACC, 30, 9)
+    u = eback(t/0.6); im = NELSI; sw, sh = im.get_width(), im.get_height(); k = 560/sw
+    p = (math.sin(t*4)+1)/2
+    for r in range(3):
+        rr(c, 540-280-8-r*6, 300-8-r*6, 560+16+r*12, sh*k+16+r*12, 30+r*6); c.set_source_rgba(*hexc(ACC, (0.35-r*0.1)*(0.5+0.5*p)*cl(u))); c.set_line_width(4); c.stroke()
+    c.save(); c.translate(540, 300+sh*k/2); s_ = 0.7+0.3*cl(u); c.scale(s_, s_); c.translate(-280, -sh*k/2); c.scale(k, k); c.set_source_surface(im, 0, 0); c.paint_with_alpha(cl(u*1.5)); c.restore()
     y = 300+sh*k+110
-    for i, ln in enumerate(wrap(c, fc['frase'], 54, 900)):
-        text(c, ln, 540, y+i*70, 54, '#FFFFFF', align='c', a=cl((t-0.4)/0.4))
-    y += 70*len(wrap(c, fc['frase'], 54, 900))
-    for i, ln in enumerate(wrap(c, fc['destaque'], 58, 900)):
-        text(c, ln, 540, y+i*74, 58, ACC, align='c', a=cl((t-0.7)/0.4))
-    y += 74*len(wrap(c, fc['destaque'], 58, 900))+40
-    text(c, 'Nelsi · Técnico em Segurança do Trabalho', 540, y, 34, '#C9D1E0', bold=False, align='c', a=cl((t-1)/0.4))
-    text(c, 'Prevenção Ativa Treinamentos', 540, y+48, 36, '#FFFFFF', align='c', a=cl((t-1)/0.4))
+    fr = wrap(c, fc['frase'], 54, 900)
+    for i, ln in enumerate(fr):
+        a = cl((t-0.5)/0.4); text(c, ln, 540, y+i*70+(1-a)*30, 54, '#FFFFFF', align='c', a=a)
+    y += 70*len(fr)
+    ds = wrap(c, fc['destaque'], 58, 900)
+    for i, ln in enumerate(ds):
+        a = cl((t-0.9-i*0.15)/0.35); sc_ = 1+0.3*(1-eback(cl((t-0.9-i*0.15)/0.4)))
+        c.save(); c.translate(540, y+i*74-20); c.scale(sc_, sc_); c.translate(-540, -(y+i*74-20))
+        text(c, ln, 540, y+i*74, 58, ACC, align='c', a=a); c.restore()
+    y += 74*len(ds)+40
+    text(c, 'Nelsi · Técnico em Segurança do Trabalho', 540, y, 34, '#C9D1E0', bold=False, align='c', a=cl((t-1.4)/0.4))
+    text(c, 'Prevenção Ativa Treinamentos', 540, y+48, 36, '#FFFFFF', align='c', a=cl((t-1.4)/0.4))
 
 # ---------- música original (muda a cada roteiro) ----------
 def musica(dur, seed, path, cortes=()):
@@ -340,14 +451,65 @@ def musica(dur, seed, path, cortes=()):
         wv.setnchannels(2); wv.setsampwidth(2); wv.setframerate(sr); wv.writeframes(data.tobytes())
 
 # ---------- montagem ----------
+TRANSICOES = ['circulo', 'cortina', 'persiana', 'flash', 'glitch', 'zoom', 'slide', 'sobe', 'quadrados']
+def transicao(c, prev, kind, u, rng_seed):
+    """c já contém a cena nova; desenha a cena anterior saindo (u 0..1)."""
+    if kind == 'slide':
+        c.save(); c.set_source_surface(prev, -u*W, 0); c.paint(); c.restore()
+        c.rectangle(W-u*W-12, 0, 12, H); c.set_source_rgba(*hexc(ACC)); c.fill()
+    elif kind == 'sobe':
+        c.save(); c.set_source_surface(prev, 0, -u*H); c.paint(); c.restore()
+        c.rectangle(0, H-u*H-12, W, 12); c.set_source_rgba(*hexc(ACC)); c.fill()
+    elif kind == 'zoom':
+        c.save(); k = 1+0.6*u; c.translate(W/2, H/2); c.scale(k, k); c.translate(-W/2, -H/2); c.set_source_surface(prev, 0, 0); c.paint_with_alpha(1-u); c.restore()
+    elif kind == 'circulo':
+        r = math.hypot(W, H)/2*u
+        c.save(); c.rectangle(0, 0, W, H); c.arc(W/2, H/2, r, 0, 2*math.pi); c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); c.clip()
+        c.set_source_surface(prev, 0, 0); c.paint(); c.restore()
+        c.arc(W/2, H/2, r, 0, 2*math.pi); c.set_source_rgba(*hexc(ACC)); c.set_line_width(14); c.stroke()
+    elif kind == 'cortina':
+        x = -H*0.5+(W+H*0.5)*u
+        c.save(); c.move_to(x+H*0.5, 0); c.line_to(W, 0); c.line_to(W, H); c.line_to(x, H); c.close_path(); c.clip()
+        c.set_source_surface(prev, 0, 0); c.paint(); c.restore()
+        c.move_to(x+H*0.5, 0); c.line_to(x, H); c.set_source_rgba(*hexc(ACC)); c.set_line_width(18); c.stroke()
+    elif kind == 'persiana':
+        n = 10; hh = H/n
+        c.save()
+        for i in range(n):
+            c.rectangle(0, i*hh, W, hh*(1-eout(cl(u*1.6-i*0.06))))
+        c.clip(); c.set_source_surface(prev, 0, 0); c.paint(); c.restore()
+    elif kind == 'quadrados':
+        n = 6; cw = W/n; ch = H/10; r = random.Random(rng_seed)
+        c.save()
+        for i in range(n):
+            for j in range(10):
+                th = r.random()*0.6
+                if u < th+0.4*(1-th):
+                    k = 1-cl((u-th)/0.4) if u > th else 1
+                    c.rectangle(i*cw+cw*(1-k)/2, j*ch+ch*(1-k)/2, cw*k, ch*k)
+        c.clip(); c.set_source_surface(prev, 0, 0); c.paint(); c.restore()
+    elif kind == 'flash':
+        if u < 0.5: c.set_source_surface(prev, 0, 0); c.paint()
+        c.set_source_rgba(1, 1, 1, 1-abs(u-0.5)*2); c.paint()
+    elif kind == 'glitch':
+        r = random.Random(rng_seed+int(u*12))
+        if u < 0.7:
+            y = 0
+            while y < H:
+                hh = r.randint(30, 140); off = r.randint(-120, 120)*u*2
+                c.save(); c.rectangle(0, y, W, hh); c.clip(); c.set_source_surface(prev, off, 0); c.paint_with_alpha(1-u); c.restore()
+                y += hh
+        for _ in range(5):
+            y = r.randint(0, H); c.rectangle(0, y, W, r.randint(4, 18)); c.set_source_rgba(*(hexc(ACC, 0.7) if r.random() < 0.5 else (0.2, 0.9, 1, 0.6))); c.fill()
+
 def render(rot, saida):
-    global LOGO, NELSI, ACC, TRANS, NAVY
+    global LOGO, NELSI, ACC, NAVY
     hs = int(hashlib.md5(rot['titulo'].encode()).hexdigest()[:8], 16)
     ACC = ['#F5C518', '#FF8A1F', '#22D3EE', '#A3E635', '#FF5C8A'][hs % 5]
-    TRANS = ['slide', 'sobe', 'zoom'][(hs // 5) % 3]
     NAVY = ['#14213D', '#1A1F3A', '#0F2A33', '#231A3A'][(hs // 15) % 4]
+    rng = random.Random(hs); trs = TRANSICOES[:]; rng.shuffle(trs)
     LOGO = load_png(A('logo.png')); NELSI = load_png(A('nelsi_card.png'))
-    cenas = rot['cenas']; T = 0.35
+    cenas = rot['cenas']; T = 0.5
     tl = []; t = 0
     for sc in cenas:
         d = float(sc.get('duracao', 4.5)); tl.append((t, d, sc)); t += d
@@ -360,30 +522,31 @@ def render(rot, saida):
     nfr = int(total*FPS)
     def draw_scene(cc, item, lt):
         t0, d, sc = item
-        if sc['tipo'] == '_fim': fechamento(cc, rot['fechamento'], lt, d); return
+        cc.save()
+        k = 1+0.035*cl(lt/d)  # câmera aproximando devagar
+        sh = math.sin(lt*50)*12*cl(1-(lt-0.5)/0.35) if sc.get('alerta') and 0.5 < lt < 0.85 else 0
+        cc.translate(W/2+sh, H/2); cc.scale(k, k); cc.translate(-W/2, -H/2)
+        if sc['tipo'] == '_fim': fechamento(cc, rot['fechamento'], lt, d); cc.restore(); return
         TIPOS[sc['tipo']](cc, sc, lt, d)
-        if sc['tipo'] != 'abertura': topo(cc, rot['nr'])
+        cc.restore()
+        if sc['tipo'] != 'abertura': topo(cc, rot['nr'], lt if item is tl[1] else 1)
         if sc.get('legenda'): legenda(cc, sc['legenda'], sc.get('destaques', []), 0.25, d-0.5, lt)
+    def clear(cc):
+        cc.set_operator(cairo.OPERATOR_SOURCE); cc.set_source_rgb(1, 1, 1); cc.paint(); cc.set_operator(cairo.OPERATOR_OVER)
     for i in range(nfr):
         tt = i/FPS
         j = max(k for k in range(len(tl)) if tl[k][0] <= tt)
-        c = cairo.Context(surf); c.set_operator(cairo.OPERATOR_SOURCE); c.set_source_rgb(1, 1, 1); c.paint(); c.set_operator(cairo.OPERATOR_OVER)
-        draw_scene(c, tl[j], tt-tl[j][0])
+        c = cairo.Context(surf); clear(c)
         lt = tt-tl[j][0]
-        if j > 0 and lt < T:   # transição: deslize + fade da cena anterior
-            pc = cairo.Context(prev); pc.set_operator(cairo.OPERATOR_SOURCE); pc.set_source_rgb(1, 1, 1); pc.paint(); pc.set_operator(cairo.OPERATOR_OVER)
+        draw_scene(c, tl[j], lt)
+        if j > 0 and lt < T:
+            pc = cairo.Context(prev); clear(pc)
             draw_scene(pc, tl[j-1], tl[j-1][1]-0.001)
-            u = eout(lt/T)
-            c.save()
-            if TRANS == 'slide': c.set_source_surface(prev, -u*W*0.25, 0)
-            elif TRANS == 'sobe': c.set_source_surface(prev, 0, -u*H*0.15)
-            else:
-                k = 1+0.25*u; c.translate(W/2, H/2); c.scale(k, k); c.translate(-W/2, -H/2); c.set_source_surface(prev, 0, 0)
-            c.paint_with_alpha(1-u); c.restore()
+            prev.flush()
+            transicao(cairo.Context(surf), prev, trs[(j-1) % len(trs)], eout(lt/T) if trs[(j-1) % len(trs)] not in ('flash', 'glitch') else lt/T, hs+j)
         surf.flush(); p.stdin.write(bytes(surf.get_data()))
     p.stdin.close(); p.wait()
-    seed = int(hashlib.md5(rot['titulo'].encode()).hexdigest()[:8], 16)
-    musica(total, seed, wav, [x[0] for x in tl[1:]])
+    musica(total, hs, wav, [x[0] for x in tl[1:]])
     CP = "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='© NELSIVAN - TsT/Eng. Seg':fontsize=28:fontcolor=white@0.7:borderw=2:bordercolor=black@0.5:x=w-tw-27:y=h-th-33"
     fc = (f"[0:v]{CP},fps=30,format=yuv420p,setsar=1[a];[2:v]scale=1080:1920:flags=lanczos,fps=30,format=yuv420p,setsar=1,{CP}[b];"
           f"[a][b]xfade=transition=fadeblack:duration=0.5:offset={total-0.5:.2f}[v];"
