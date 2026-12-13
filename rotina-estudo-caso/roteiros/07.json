@@ -1,0 +1,95 @@
+{
+ "titulo": "O balde de produto sem rótulo",
+ "nr": "NR-26 · ROTULAGEM",
+ "cenas": [
+  {
+   "tipo": "abertura",
+   "titulo": "O balde de produto sem rótulo",
+   "sub": "Produtos químicos · NR-26",
+   "duracao": 3.2
+  },
+  {
+   "tipo": "personagem",
+   "fundo": "interno",
+   "prop": "quimico",
+   "pose": "aponta",
+   "etiqueta": "LIMPEZA DO BANHEIRO",
+   "legenda": "Na limpeza, ela pegou um balde sem rótulo.",
+   "destaques": [
+    "rótulo"
+   ],
+   "duracao": 3.6
+  },
+  {
+   "tipo": "personagem",
+   "fundo": "interno",
+   "prop": "quimico",
+   "pose": "normal",
+   "etiqueta": "MISTUROU COM CLORO",
+   "legenda": "Achou que era detergente e misturou com cloro.",
+   "destaques": [
+    "cloro"
+   ],
+   "duracao": 3.6
+  },
+  {
+   "tipo": "personagem",
+   "fundo": "interno",
+   "prop": "quimico",
+   "pose": "bracos",
+   "alerta": true,
+   "etiqueta": "GÁS TÓXICO!",
+   "legenda": "A mistura liberou gás e ela passou mal.",
+   "destaques": [
+    "gás"
+   ],
+   "duracao": 3.6
+  },
+  {
+   "tipo": "lista",
+   "modo": "x",
+   "titulo": "O QUE FALTOU",
+   "itens": [
+    "Rótulo no recipiente",
+    "Ficha de segurança (FDS)",
+    "Treinamento do uso",
+    "Proibição de misturas"
+   ],
+   "legenda": "Sem rótulo, ninguém sabe o perigo.",
+   "destaques": [
+    "perigo"
+   ],
+   "duracao": 4.4
+  },
+  {
+   "tipo": "checklist",
+   "titulo": "QUÍMICO SEGURO",
+   "itens": [
+    "Recipiente sempre rotulado",
+    "FDS disponível no local",
+    "Nunca misturar produtos",
+    "Usar o EPI indicado na FDS"
+   ],
+   "legenda": "Trocou de embalagem? Rotule de novo.",
+   "destaques": [
+    "rotule"
+   ],
+   "duracao": 4.6
+  },
+  {
+   "tipo": "norma",
+   "norma": "NR-26",
+   "texto": "Produto químico perigoso deve ter rotulagem preventiva e ficha com dados de segurança, e o trabalhador deve ser treinado para entender esses perigos.",
+   "legenda": "O rótulo é o primeiro aviso de risco.",
+   "destaques": [
+    "rótulo"
+   ],
+   "duracao": 4.8
+  }
+ ],
+ "fechamento": {
+  "frase": "Antes de usar, pergunte:",
+  "destaque": "eu sei o que tem nesse recipiente?"
+ },
+ "legenda_post": "Um balde sem rótulo. Ela achou que era detergente e misturou com cloro. A mistura liberou gás tóxico.\n\nA NR-26 exige rotulagem preventiva e Ficha com Dados de Segurança (FDS) para produtos químicos perigosos, além de treinamento para o trabalhador entender os riscos. Produto trocado de embalagem precisa ser rotulado de novo.\n\nAí no seu trabalho tem garrafa PET com produto sem identificação? Comenta aqui.\n\n#NR26 #ProdutosQuimicos #FDS #SegurancaDoTrabalho #TST #PrevencaoAtiva"
+}

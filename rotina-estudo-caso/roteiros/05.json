@@ -1,0 +1,92 @@
+{
+ "titulo": "O andaime sem guarda-corpo",
+ "nr": "NR-18 · ANDAIMES",
+ "cenas": [
+  {
+   "tipo": "abertura",
+   "titulo": "O andaime sem guarda-corpo",
+   "sub": "Construção · NR-18",
+   "duracao": 3.2
+  },
+  {
+   "tipo": "personagem",
+   "prop": "andaime",
+   "pose": "aponta",
+   "etiqueta": "REBOCO NA FACHADA",
+   "legenda": "O pedreiro subiu no andaime para rebocar a fachada.",
+   "destaques": [
+    "andaime"
+   ],
+   "duracao": 3.8
+  },
+  {
+   "tipo": "personagem",
+   "prop": "andaime",
+   "pose": "normal",
+   "etiqueta": "SEM GUARDA-CORPO",
+   "legenda": "O andaime estava sem guarda-corpo e sem rodapé.",
+   "destaques": [
+    "guarda-corpo"
+   ],
+   "duracao": 3.6
+  },
+  {
+   "tipo": "personagem",
+   "prop": "andaime",
+   "pose": "bracos",
+   "alerta": true,
+   "etiqueta": "PERDEU O EQUILÍBRIO!",
+   "legenda": "Ao puxar o balde, perdeu o equilíbrio e caiu.",
+   "destaques": [
+    "caiu"
+   ],
+   "duracao": 3.8
+  },
+  {
+   "tipo": "lista",
+   "modo": "x",
+   "titulo": "O QUE FALTOU",
+   "itens": [
+    "Guarda-corpo e rodapé",
+    "Piso completo e travado",
+    "Rodas travadas",
+    "Liberação antes do uso"
+   ],
+   "legenda": "O andaime foi usado sem ninguém liberar.",
+   "destaques": [
+    "liberar"
+   ],
+   "duracao": 4.4
+  },
+  {
+   "tipo": "checklist",
+   "titulo": "ANDAIME SEGURO",
+   "itens": [
+    "Montado por pessoa capacitada",
+    "Guarda-corpo e rodapé",
+    "Piso completo e nivelado",
+    "Inspecionado e liberado"
+   ],
+   "legenda": "Andaime bom é andaime inspecionado.",
+   "destaques": [
+    "inspecionado"
+   ],
+   "duracao": 4.8
+  },
+  {
+   "tipo": "norma",
+   "norma": "NR-18",
+   "texto": "Andaimes devem ter proteção coletiva contra quedas, com guarda-corpo e rodapé em todo o perímetro, e ser inspecionados antes do uso.",
+   "legenda": "Proteção coletiva vem antes do cinto.",
+   "destaques": [
+    "coletiva"
+   ],
+   "duracao": 4.6
+  }
+ ],
+ "fechamento": {
+  "frase": "Antes de subir, pergunte:",
+  "destaque": "quem liberou este andaime?"
+ },
+ "legenda_post": "Ele subiu para rebocar a fachada. O andaime estava sem guarda-corpo e sem rodapé. Bastou puxar o balde para perder o equilíbrio.\n\nA NR-18 exige proteção coletiva contra quedas nos andaimes, com guarda-corpo e rodapé, piso completo, montagem por trabalhador capacitado e inspeção antes do uso.\n\nVocê libera andaime com checklist ou só no olho? Comenta aqui.\n\n#NR18 #Andaime #TrabalhoEmAltura #SegurancaDoTrabalho #TST #PrevencaoAtiva"
+}

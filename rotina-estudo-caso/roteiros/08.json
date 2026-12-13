@@ -1,0 +1,92 @@
+{
+ "titulo": "A vala que desmoronou",
+ "nr": "NR-18 · ESCAVAÇÕES",
+ "cenas": [
+  {
+   "tipo": "abertura",
+   "titulo": "A vala que desmoronou",
+   "sub": "Escavações · NR-18",
+   "duracao": 3.2
+  },
+  {
+   "tipo": "personagem",
+   "prop": "escavacao",
+   "pose": "aponta",
+   "etiqueta": "VALA DE 2 METROS",
+   "legenda": "A equipe abriu uma vala para passar tubulação.",
+   "destaques": [
+    "vala"
+   ],
+   "duracao": 3.6
+  },
+  {
+   "tipo": "personagem",
+   "prop": "escavacao",
+   "pose": "normal",
+   "etiqueta": "SEM ESCORAMENTO",
+   "legenda": "A terra foi jogada na borda e não houve escoramento.",
+   "destaques": [
+    "escoramento"
+   ],
+   "duracao": 3.8
+  },
+  {
+   "tipo": "personagem",
+   "prop": "escavacao",
+   "pose": "bracos",
+   "alerta": true,
+   "etiqueta": "DESMORONOU!",
+   "legenda": "A parede cedeu sobre o trabalhador dentro da vala.",
+   "destaques": [
+    "cedeu"
+   ],
+   "duracao": 3.6
+  },
+  {
+   "tipo": "lista",
+   "modo": "x",
+   "titulo": "O QUE FALTOU",
+   "itens": [
+    "Escoramento das paredes",
+    "Terra longe da borda",
+    "Escada de acesso",
+    "Avaliação do solo"
+   ],
+   "legenda": "Terra parece firme até ceder.",
+   "destaques": [
+    "ceder"
+   ],
+   "duracao": 4.4
+  },
+  {
+   "tipo": "checklist",
+   "titulo": "ESCAVAÇÃO SEGURA",
+   "itens": [
+    "Escorar ou fazer talude estável",
+    "Material afastado da borda",
+    "Acesso por escada ou rampa",
+    "Área sinalizada e isolada"
+   ],
+   "legenda": "Primeiro o escoramento, depois a entrada.",
+   "destaques": [
+    "escoramento"
+   ],
+   "duracao": 4.8
+  },
+  {
+   "tipo": "norma",
+   "norma": "NR-18",
+   "texto": "Escavações com mais de 1,25 m de profundidade exigem estabilidade garantida por escoramento ou talude definido por profissional legalmente habilitado.",
+   "legenda": "Não entre em vala sem proteção.",
+   "destaques": [
+    "proteção"
+   ],
+   "duracao": 4.8
+  }
+ ],
+ "fechamento": {
+  "frase": "Antes de entrar, pergunte:",
+  "destaque": "essa parede está escorada?"
+ },
+ "legenda_post": "Uma vala de 2 metros para passar tubulação. A terra ficou na borda e ninguém escorou. A parede cedeu com o trabalhador lá dentro.\n\nA NR-18 exige que escavações com mais de 1,25 m tenham a estabilidade garantida, por escoramento ou talude definido por profissional legalmente habilitado, além de acesso seguro e material afastado da borda.\n\nVocê já viu vala aberta sem escoramento na sua cidade? Comenta aqui.\n\n#NR18 #Escavacao #ConstrucaoCivil #SegurancaDoTrabalho #TST #PrevencaoAtiva"
+}

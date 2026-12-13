@@ -24,6 +24,7 @@ def eback(u):
 def hexc(h, a=1):
     h = h.lstrip('#'); return tuple(int(h[i:i+2], 16)/255 for i in (0, 2, 4))+(a,)
 AZUL, AMARELO, VERMELHO, VERDE, NAVY = '#2B5BA8', '#F5C518', '#D62828', '#43A047', '#14213D'
+ACC = '#F5C518'; TRANS = 'slide'
 def rr(c, x, y, w, h, r):
     r = min(r, h/2, w/2)
     c.new_path(); c.arc(x+w-r, y+r, r, -math.pi/2, 0); c.arc(x+w-r, y+h-r, r, 0, math.pi/2)
@@ -195,7 +196,7 @@ def legenda(c, s, destaques, t0, dur, t):
                 key = w.strip('.,!?:;').lower() in dest
                 c.move_to(x, y0+li*72); c.text_path(w)
                 c.set_source_rgba(0.08, 0.08, 0.12, 0.95); c.set_line_width(9); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke_preserve()
-                c.set_source_rgba(*hexc(AMARELO if key else '#FFFFFF')); c.fill()
+                c.set_source_rgba(*hexc(ACC if key else '#FFFFFF')); c.fill()
             x += word_w; idx += 1
 
 # ---------- tipos de cena ----------
@@ -230,7 +231,7 @@ def cena_checklist(c, sc, t, d):
     trabalhador(c, 540, 1460, 0.85, 'normal', t)
     u = eout(t/0.4); itens = sc['itens']; h = 140+len(itens)*80
     rr(c, 80, 150, 920, h, 30); c.set_source_rgba(*hexc(NAVY, 0.95*u)); c.fill()
-    text(c, sc['titulo'], 540, 230, 46, AMARELO, align='c', a=u)
+    text(c, sc['titulo'], 540, 230, 46, ACC, align='c', a=u)
     for k, it in enumerate(itens):
         v = cl((t-0.6-k*0.55)/0.3); y = 310+k*80
         c.arc(150, y-14, 22, 0, 2*math.pi); c.set_source_rgba(*hexc(VERDE if v > 0 else '#5A6478', u)); c.fill()
@@ -253,7 +254,7 @@ def cena_numero(c, sc, t, d):
     fundo(c, 'escuro', t)
     u = eback((t-0.1)/0.5)
     c.save(); c.translate(540, 820); c.scale(max(0.01, u), max(0.01, u))
-    text(c, sc['valor'], 0, 90, 260, AMARELO, align='c'); c.restore()
+    text(c, sc['valor'], 0, 90, 260, ACC, align='c'); c.restore()
     for k, ln in enumerate(wrap(c, sc['texto'], 52, 900)):
         text(c, ln, 540, 1060+k*70, 52, '#FFFFFF', align='c', a=cl((t-0.6)/0.4))
 def cena_norma(c, sc, t, d):
@@ -272,7 +273,7 @@ def cena_abertura(c, sc, t, d):
         text(c, ln, 540, 760+k*118+(1-u)*40, 96, '#FFFFFF', align='c', a=u)
     if sc.get('sub'):
         for k, ln in enumerate(wrap(c, sc['sub'], 46, 900)):
-            text(c, ln, 540, 1180+k*62, 46, AMARELO, align='c', a=cl((t-0.9)/0.4))
+            text(c, ln, 540, 1180+k*62, 46, ACC, align='c', a=cl((t-0.9)/0.4))
 TIPOS = {'abertura': cena_abertura, 'personagem': cena_personagem, 'lista': cena_lista, 'checklist': cena_checklist,
          'barras': cena_barras, 'numero': cena_numero, 'norma': cena_norma}
 def fechamento(c, fc, t, d):
@@ -284,13 +285,13 @@ def fechamento(c, fc, t, d):
         text(c, ln, 540, y+i*70, 54, '#FFFFFF', align='c', a=cl((t-0.4)/0.4))
     y += 70*len(wrap(c, fc['frase'], 54, 900))
     for i, ln in enumerate(wrap(c, fc['destaque'], 58, 900)):
-        text(c, ln, 540, y+i*74, 58, AMARELO, align='c', a=cl((t-0.7)/0.4))
+        text(c, ln, 540, y+i*74, 58, ACC, align='c', a=cl((t-0.7)/0.4))
     y += 74*len(wrap(c, fc['destaque'], 58, 900))+40
     text(c, 'Nelsi · Técnico em Segurança do Trabalho', 540, y, 34, '#C9D1E0', bold=False, align='c', a=cl((t-1)/0.4))
     text(c, 'Prevenção Ativa Treinamentos', 540, y+48, 36, '#FFFFFF', align='c', a=cl((t-1)/0.4))
 
 # ---------- música original (muda a cada roteiro) ----------
-def musica(dur, seed, path):
+def musica(dur, seed, path, cortes=()):
     from scipy.signal import butter, lfilter
     rng = np.random.default_rng(seed); sr = 44100; N = int(sr*dur); out = np.zeros((N, 2))
     bpm = rng.choice([96, 104, 112, 120]); beat = 60/bpm
@@ -327,6 +328,11 @@ def musica(dur, seed, path):
                     m = base+12+esc[rng.integers(7)]; add(tone(m, beat*1.2, 'pluck'), t+b*beat/2, 1, 0.3+0.4*rng.random())
         t += bar; k += 1
     out /= np.abs(out).max()*1.25
+    for tc in cortes:
+        n = int(sr*0.45); tt = np.arange(n)/sr; nz = rng.standard_normal(n)
+        b, a = butter(2, [800/(sr/2), 6000/(sr/2)], 'band'); w = lfilter(b, a, nz)*np.sin(np.pi*tt/0.45)**2*0.35
+        i = int((tc-0.3)*sr)
+        if 0 <= i and i+n < N: out[i:i+n, 0] += w; out[i:i+n, 1] += w
     fi = int(sr*0.8); out[:fi] *= np.linspace(0, 1, fi)[:, None]; fo = int(sr*1.5); out[-fo:] *= np.linspace(1, 0, fo)[:, None]
     import wave
     data = (out*32767).astype(np.int16)
@@ -335,7 +341,11 @@ def musica(dur, seed, path):
 
 # ---------- montagem ----------
 def render(rot, saida):
-    global LOGO, NELSI
+    global LOGO, NELSI, ACC, TRANS, NAVY
+    hs = int(hashlib.md5(rot['titulo'].encode()).hexdigest()[:8], 16)
+    ACC = ['#F5C518', '#FF8A1F', '#22D3EE', '#A3E635', '#FF5C8A'][hs % 5]
+    TRANS = ['slide', 'sobe', 'zoom'][(hs // 5) % 3]
+    NAVY = ['#14213D', '#1A1F3A', '#0F2A33', '#231A3A'][(hs // 15) % 4]
     LOGO = load_png(A('logo.png')); NELSI = load_png(A('nelsi_card.png'))
     cenas = rot['cenas']; T = 0.35
     tl = []; t = 0
@@ -364,11 +374,16 @@ def render(rot, saida):
             pc = cairo.Context(prev); pc.set_operator(cairo.OPERATOR_SOURCE); pc.set_source_rgb(1, 1, 1); pc.paint(); pc.set_operator(cairo.OPERATOR_OVER)
             draw_scene(pc, tl[j-1], tl[j-1][1]-0.001)
             u = eout(lt/T)
-            c.save(); c.set_source_surface(prev, -u*W*0.25, 0); c.paint_with_alpha(1-u); c.restore()
+            c.save()
+            if TRANS == 'slide': c.set_source_surface(prev, -u*W*0.25, 0)
+            elif TRANS == 'sobe': c.set_source_surface(prev, 0, -u*H*0.15)
+            else:
+                k = 1+0.25*u; c.translate(W/2, H/2); c.scale(k, k); c.translate(-W/2, -H/2); c.set_source_surface(prev, 0, 0)
+            c.paint_with_alpha(1-u); c.restore()
         surf.flush(); p.stdin.write(bytes(surf.get_data()))
     p.stdin.close(); p.wait()
     seed = int(hashlib.md5(rot['titulo'].encode()).hexdigest()[:8], 16)
-    musica(total, seed, wav)
+    musica(total, seed, wav, [x[0] for x in tl[1:]])
     CP = "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='© NELSIVAN - TsT/Eng. Seg':fontsize=28:fontcolor=white@0.7:borderw=2:bordercolor=black@0.5:x=w-tw-27:y=h-th-33"
     fc = (f"[0:v]{CP},fps=30,format=yuv420p,setsar=1[a];[2:v]scale=1080:1920:flags=lanczos,fps=30,format=yuv420p,setsar=1,{CP}[b];"
           f"[a][b]xfade=transition=fadeblack:duration=0.5:offset={total-0.5:.2f}[v];"

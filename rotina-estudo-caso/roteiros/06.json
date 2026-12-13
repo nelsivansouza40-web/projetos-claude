@@ -1,0 +1,92 @@
+{
+ "titulo": "A escada emprestada",
+ "nr": "NR-35 · ESCADAS PORTÁTEIS",
+ "cenas": [
+  {
+   "tipo": "abertura",
+   "titulo": "A escada emprestada",
+   "sub": "Trabalho em altura · NR-35",
+   "duracao": 3.2
+  },
+  {
+   "tipo": "personagem",
+   "prop": "escada",
+   "pose": "aponta",
+   "etiqueta": "TROCA DE LUMINÁRIA",
+   "legenda": "Ele pegou uma escada emprestada para trocar a luminária.",
+   "destaques": [
+    "emprestada"
+   ],
+   "duracao": 3.8
+  },
+  {
+   "tipo": "personagem",
+   "prop": "escada",
+   "pose": "normal",
+   "etiqueta": "DEGRAU TRINCADO",
+   "legenda": "Ninguém viu o degrau trincado nem a sapata gasta.",
+   "destaques": [
+    "trincado"
+   ],
+   "duracao": 3.6
+  },
+  {
+   "tipo": "personagem",
+   "prop": "escada",
+   "pose": "bracos",
+   "alerta": true,
+   "etiqueta": "A ESCADA DESLIZOU!",
+   "legenda": "Sem amarração, a escada deslizou no piso liso.",
+   "destaques": [
+    "deslizou"
+   ],
+   "duracao": 3.8
+  },
+  {
+   "tipo": "lista",
+   "modo": "x",
+   "titulo": "O QUE FALTOU",
+   "itens": [
+    "Inspeção da escada",
+    "Sapatas antiderrapantes",
+    "Amarração no topo",
+    "Alguém segurando a base"
+   ],
+   "legenda": "Escada também precisa de inspeção.",
+   "destaques": [
+    "inspeção"
+   ],
+   "duracao": 4.4
+  },
+  {
+   "tipo": "checklist",
+   "titulo": "ESCADA SEGURA",
+   "itens": [
+    "Degraus e sapatas inteiros",
+    "Apoio firme e nivelado",
+    "Amarrada ou com alguém na base",
+    "Ultrapassa 1 m o apoio superior"
+   ],
+   "legenda": "Três pontos de contato o tempo todo.",
+   "destaques": [
+    "contato"
+   ],
+   "duracao": 4.8
+  },
+  {
+   "tipo": "norma",
+   "norma": "NR-35",
+   "texto": "Acima de 2 m de altura com risco de queda é trabalho em altura: exige análise de risco, trabalhador capacitado e equipamento inspecionado.",
+   "legenda": "Escada não é exceção à NR-35.",
+   "destaques": [
+    "NR-35"
+   ],
+   "duracao": 4.6
+  }
+ ],
+ "fechamento": {
+  "frase": "Antes de subir, pergunte:",
+  "destaque": "essa escada foi inspecionada?"
+ },
+ "legenda_post": "Era só trocar uma luminária. A escada era emprestada, tinha degrau trincado e sapata gasta. Sem amarração, deslizou no piso liso.\n\nEscada portátil é equipamento de trabalho em altura. Precisa de inspeção antes do uso, apoio firme, amarração ou alguém na base, e deve ultrapassar 1 m o ponto de apoio superior. Acima de 2 m com risco de queda, vale a NR-35.\n\nQuem inspeciona as escadas aí na sua empresa? Comenta aqui.\n\n#NR35 #Escada #TrabalhoEmAltura #SegurancaDoTrabalho #TST #PrevencaoAtiva"
+}

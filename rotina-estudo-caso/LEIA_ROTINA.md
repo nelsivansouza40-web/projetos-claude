@@ -2,7 +2,7 @@
 
 ## Qual tema usar
 Fuso America/Belem. dias = (data de hoje - 2026-12-13) em dias. turno = 0 se for manhã, 1 se for tarde/noite.
-id = ((dias*2 + turno + 1) mod 60) + 1  -> pegar em temas.json o item com esse id.
+id = ((dias*2 + turno + 8) mod 60) + 1   (lote manual cobriu os temas 3 a 9)  -> pegar em temas.json o item com esse id.
 
 ## Como gerar
 1. pip install --break-system-packages pycairo numpy scipy  (se faltar)

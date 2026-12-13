@@ -1,0 +1,92 @@
+{
+ "titulo": "O cadeado que ninguém colocou",
+ "nr": "NR-12 · BLOQUEIO DE ENERGIA",
+ "cenas": [
+  {
+   "tipo": "abertura",
+   "titulo": "O cadeado que ninguém colocou",
+   "sub": "Máquinas e equipamentos · NR-12",
+   "duracao": 3.2
+  },
+  {
+   "tipo": "personagem",
+   "prop": "maquina",
+   "pose": "aponta",
+   "etiqueta": "MANUTENÇÃO RÁPIDA",
+   "legenda": "O mecânico parou a máquina para uma manutenção rápida.",
+   "destaques": [
+    "rápida"
+   ],
+   "duracao": 3.8
+  },
+  {
+   "tipo": "personagem",
+   "prop": "maquina",
+   "pose": "normal",
+   "etiqueta": "SEM CADEADO",
+   "legenda": "Desligou no painel, mas não bloqueou.",
+   "destaques": [
+    "bloqueou"
+   ],
+   "duracao": 3.4
+  },
+  {
+   "tipo": "personagem",
+   "prop": "maquina",
+   "pose": "bracos",
+   "alerta": true,
+   "etiqueta": "RELIGARAM A MÁQUINA!",
+   "legenda": "Outro operador religou sem saber que tinha gente ali.",
+   "destaques": [
+    "religou"
+   ],
+   "duracao": 4.0
+  },
+  {
+   "tipo": "lista",
+   "modo": "x",
+   "titulo": "O QUE FALTOU",
+   "itens": [
+    "Cadeado pessoal",
+    "Etiqueta de bloqueio",
+    "Teste de partida",
+    "Aviso à equipe"
+   ],
+   "legenda": "Um cadeado teria impedido a partida.",
+   "destaques": [
+    "cadeado"
+   ],
+   "duracao": 4.4
+  },
+  {
+   "tipo": "checklist",
+   "titulo": "BLOQUEIO SEGURO",
+   "itens": [
+    "Parar e isolar as energias",
+    "Cadeado e etiqueta pessoais",
+    "Testar se a máquina parte",
+    "A chave fica com você"
+   ],
+   "legenda": "Cada trabalhador coloca o próprio cadeado.",
+   "destaques": [
+    "próprio"
+   ],
+   "duracao": 4.8
+  },
+  {
+   "tipo": "norma",
+   "norma": "NR-12",
+   "texto": "Manutenção, limpeza e ajuste só com a máquina parada e as fontes de energia isoladas, bloqueadas e sinalizadas, impedindo a partida inesperada.",
+   "legenda": "Sem bloqueio, a máquina não sabe que você está ali.",
+   "destaques": [
+    "bloqueio"
+   ],
+   "duracao": 4.8
+  }
+ ],
+ "fechamento": {
+  "frase": "Antes de pôr a mão, pergunte:",
+  "destaque": "meu cadeado está na chave?"
+ },
+ "legenda_post": "Ele parou a máquina para uma manutenção rápida. Desligou no painel, mas não colocou cadeado. Outro operador religou.\n\nA NR-12 exige que manutenção, limpeza e ajustes sejam feitos com a máquina parada e as fontes de energia isoladas, bloqueadas e sinalizadas. Cada trabalhador coloca o próprio cadeado e guarda a própria chave.\n\nNa sua área, todo mundo tem cadeado pessoal? Comenta aqui.\n\n#NR12 #Bloqueio #LOTO #SegurancaDoTrabalho #TST #PrevencaoAtiva"
+}

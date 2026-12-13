@@ -1,0 +1,92 @@
+{
+ "titulo": "O ponto cego da carregadeira",
+ "nr": "NR-22 · TRÂNSITO NA MINA",
+ "cenas": [
+  {
+   "tipo": "abertura",
+   "titulo": "O ponto cego da carregadeira",
+   "sub": "Mineração · NR-22",
+   "duracao": 3.2
+  },
+  {
+   "tipo": "personagem",
+   "prop": "maquina",
+   "pose": "aponta",
+   "etiqueta": "PÁTIO DE CARREGAMENTO",
+   "legenda": "O ajudante cruzou o pátio para buscar uma ferramenta.",
+   "destaques": [
+    "pátio"
+   ],
+   "duracao": 3.8
+  },
+  {
+   "tipo": "personagem",
+   "prop": "maquina",
+   "pose": "normal",
+   "etiqueta": "PONTO CEGO",
+   "legenda": "Passou atrás da carregadeira, no ponto cego.",
+   "destaques": [
+    "cego"
+   ],
+   "duracao": 3.4
+  },
+  {
+   "tipo": "personagem",
+   "prop": "maquina",
+   "pose": "pare",
+   "alerta": true,
+   "etiqueta": "MANOBRA DE RÉ!",
+   "legenda": "O operador deu ré sem enxergar ninguém.",
+   "destaques": [
+    "ré"
+   ],
+   "duracao": 3.6
+  },
+  {
+   "tipo": "lista",
+   "modo": "x",
+   "titulo": "O QUE FALTOU",
+   "itens": [
+    "Rota de pedestres",
+    "Contato visual ou rádio",
+    "Alarme de ré",
+    "Área de manobra isolada"
+   ],
+   "legenda": "Pedestre e máquina no mesmo caminho é acidente esperando.",
+   "destaques": [
+    "pedestre"
+   ],
+   "duracao": 4.6
+  },
+  {
+   "tipo": "checklist",
+   "titulo": "TRÂNSITO SEGURO",
+   "itens": [
+    "Separar pedestres e máquinas",
+    "Só passar com contato visual",
+    "Alarme sonoro de ré funcionando",
+    "Respeitar o isolamento"
+   ],
+   "legenda": "Se você não vê o operador, ele não vê você.",
+   "destaques": [
+    "vê"
+   ],
+   "duracao": 4.6
+  },
+  {
+   "tipo": "norma",
+   "norma": "NR-22",
+   "texto": "A mina deve ter regras de trânsito interno, sinalização e separação entre pedestres e equipamentos, e as máquinas devem ter sinal sonoro de ré.",
+   "legenda": "Regra de trânsito vale dentro da mina.",
+   "destaques": [
+    "trânsito"
+   ],
+   "duracao": 4.6
+  }
+ ],
+ "fechamento": {
+  "frase": "Antes de cruzar, pergunte:",
+  "destaque": "o operador me viu?"
+ },
+ "legenda_post": "Ele só ia buscar uma ferramenta do outro lado do pátio. Passou atrás da carregadeira, bem no ponto cego. O operador deu ré.\n\nNa mineração, a NR-22 exige regras de trânsito interno, sinalização, separação entre pedestres e equipamentos e sinal sonoro de ré. A regra de ouro: sem contato visual com o operador, não passe.\n\nNo seu trabalho existe rota exclusiva de pedestres? Comenta aqui.\n\n#NR22 #Mineracao #PontoCego #SegurancaDoTrabalho #TST #PrevencaoAtiva"
+}

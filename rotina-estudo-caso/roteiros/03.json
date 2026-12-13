@@ -1,0 +1,93 @@
+{
+ "titulo": "O painel estava desligado?",
+ "nr": "NR-10 · DESENERGIZAÇÃO",
+ "cenas": [
+  {
+   "tipo": "abertura",
+   "titulo": "O painel estava desligado?",
+   "sub": "Eletricidade · NR-10",
+   "duracao": 3.2
+  },
+  {
+   "tipo": "personagem",
+   "prop": "painel",
+   "pose": "aponta",
+   "etiqueta": "TROCA DE DISJUNTOR",
+   "legenda": "O eletricista foi trocar um disjuntor no painel.",
+   "destaques": [
+    "disjuntor"
+   ],
+   "duracao": 3.8
+  },
+  {
+   "tipo": "personagem",
+   "prop": "painel",
+   "pose": "pare",
+   "etiqueta": "\"JÁ ESTÁ DESLIGADO\"",
+   "legenda": "Um colega disse que já estava desligado.",
+   "destaques": [
+    "desligado"
+   ],
+   "duracao": 3.6
+  },
+  {
+   "tipo": "personagem",
+   "prop": "painel",
+   "pose": "bracos",
+   "alerta": true,
+   "etiqueta": "CHOQUE ELÉTRICO!",
+   "legenda": "Ele confiou, não testou e levou o choque.",
+   "destaques": [
+    "testou",
+    "choque"
+   ],
+   "duracao": 3.8
+  },
+  {
+   "tipo": "lista",
+   "modo": "x",
+   "titulo": "O QUE FALTOU",
+   "itens": [
+    "Bloqueio com cadeado",
+    "Etiqueta de impedimento",
+    "Teste de ausência de tensão",
+    "Aterramento temporário"
+   ],
+   "legenda": "Desligar não é o mesmo que desenergizar.",
+   "destaques": [
+    "desenergizar"
+   ],
+   "duracao": 4.4
+  },
+  {
+   "tipo": "checklist",
+   "titulo": "DESENERGIZAÇÃO",
+   "itens": [
+    "Seccionar o circuito",
+    "Impedir a reenergização",
+    "Testar ausência de tensão",
+    "Aterrar e sinalizar"
+   ],
+   "legenda": "A sequência da NR-10 tem que ser seguida inteira.",
+   "destaques": [
+    "NR-10"
+   ],
+   "duracao": 4.8
+  },
+  {
+   "tipo": "norma",
+   "norma": "NR-10",
+   "texto": "O circuito só é considerado desenergizado depois de seccionado, bloqueado, testado, aterrado e sinalizado. Quem libera tem que conferir.",
+   "legenda": "Palavra de colega não substitui o teste.",
+   "destaques": [
+    "teste"
+   ],
+   "duracao": 4.8
+  }
+ ],
+ "fechamento": {
+  "frase": "Antes de tocar, pergunte:",
+  "destaque": "eu testei a ausência de tensão?"
+ },
+ "legenda_post": "\"Pode mexer, já está desligado.\" Ele confiou na palavra do colega, não testou e levou o choque.\n\nDesligar o disjuntor não é o mesmo que desenergizar. A NR-10 exige a sequência completa: seccionamento, impedimento de reenergização, constatação da ausência de tensão, aterramento temporário, proteção dos elementos energizados próximos e sinalização de impedimento.\n\nNa sua empresa, o teste de ausência de tensão é feito sempre ou só quando dá tempo? Comenta aqui.\n\n#NR10 #Eletricidade #SegurancaDoTrabalho #TST #PrevencaoAtiva #SST"
+}
