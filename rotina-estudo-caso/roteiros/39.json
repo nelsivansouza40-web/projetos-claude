@@ -1,0 +1,110 @@
+{
+  "id": 39,
+  "modelo": "dossie",
+  "cenario": "cenarios/39.py",
+  "quadro_fim": "correto",
+  "titulo": "A queda do caminhão",
+  "nr": "NR-35 · TRABALHO EM ALTURA",
+  "cenas": [
+    {
+      "tipo": "abertura",
+      "titulo": "A queda do caminhão",
+      "sub": "Trabalho em altura · NR-35",
+      "duracao": 3.2,
+      "quadro": "vazio"
+    },
+    {
+      "tipo": "personagem",
+      "etiqueta": "AMARRAÇÃO DA LONA",
+      "legenda": "O motorista subiu na carga para amarrar a lona.",
+      "destaques": [
+        "lona"
+      ],
+      "duracao": 4.0,
+      "quadro": "em_cima"
+    },
+    {
+      "tipo": "personagem",
+      "alerta": true,
+      "etiqueta": "SEM ANCORAGEM",
+      "legenda": "Sem cinto, sem ponto de ancoragem, sem nada.",
+      "destaques": [
+        "ancoragem"
+      ],
+      "duracao": 4.0,
+      "quadro": "sem_ancoragem"
+    },
+    {
+      "tipo": "personagem",
+      "alerta": true,
+      "etiqueta": "QUEDA!",
+      "legenda": "A corda escapou e ele caiu da carroceria.",
+      "destaques": [
+        "caiu"
+      ],
+      "duracao": 4.0,
+      "quadro": "queda"
+    },
+    {
+      "tipo": "personagem",
+      "etiqueta": "ISSO É ALTURA",
+      "legenda": "Acima de 2 metros com risco de queda: NR-35.",
+      "destaques": [
+        "2",
+        "NR-35"
+      ],
+      "duracao": 4.2,
+      "quadro": "altura"
+    },
+    {
+      "tipo": "lista",
+      "modo": "x",
+      "titulo": "O QUE FALTOU",
+      "itens": [
+        "Análise de risco",
+        "Ponto de ancoragem",
+        "Cinto tipo paraquedista",
+        "Treinamento em NR-35"
+      ],
+      "legenda": "Tarefa rápida também mata.",
+      "destaques": [
+        "rápida"
+      ],
+      "duracao": 4.4,
+      "quadro": "vazio"
+    },
+    {
+      "tipo": "checklist",
+      "titulo": "AMARRAÇÃO SEGURA",
+      "itens": [
+        "Amarrar pelo chão quando possível",
+        "Plataforma ou linha de vida",
+        "Cinto conectado à ancoragem",
+        "Motorista capacitado e apto"
+      ],
+      "legenda": "Primeiro evitar subir, depois proteger contra queda.",
+      "destaques": [
+        "evitar",
+        "proteger"
+      ],
+      "duracao": 4.8,
+      "quadro": "correto"
+    },
+    {
+      "tipo": "norma",
+      "norma": "NR-35",
+      "texto": "Evite o trabalho em altura quando houver outro meio. Se não for possível, elimine o risco de queda ou use proteção coletiva e individual.",
+      "legenda": "Carroceria não é exceção à NR-35.",
+      "destaques": [
+        "NR-35"
+      ],
+      "duracao": 4.8,
+      "quadro": "vazio"
+    }
+  ],
+  "fechamento": {
+    "frase": "Antes de subir na carga, pergunte:",
+    "destaque": "onde está minha ancoragem?"
+  },
+  "legenda_post": "Era só amarrar a lona. Cinco minutos em cima da carga. Sem cinto, sem ponto de ancoragem. A corda escapou e o motorista caiu da carroceria.\n\nSubir na carga do caminhão é trabalho em altura, e não tem nada de rotina inofensiva. A queda acontece justamente na tarefa que todo mundo acha rápida demais para planejar.\n\nA NR-35 considera trabalho em altura toda atividade acima de 2 metros do nível inferior com risco de queda. E exige: primeiro evitar subir quando houver outro meio; se não der, eliminar o risco de queda ou usar proteção coletiva e individual, com análise de risco, trabalhador capacitado e sistema de ancoragem.\n\nNa sua empresa, como é feita a amarração de carga? Pelo chão, em plataforma ou em cima do caminhão? Conta aqui.\n\n#NR35 #TrabalhoEmAltura #SegurancaDoTrabalho #TST #PrevencaoAtiva #SST #Transporte"
+}

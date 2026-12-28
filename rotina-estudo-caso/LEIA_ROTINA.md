@@ -4,17 +4,38 @@
 Fuso America/Belem. dias = (data de hoje - 2026-12-13) em dias. turno = 0 se for manhã, 1 se for tarde/noite.
 id = ((dias*2 + turno + 8) mod 60) + 1   (lote manual cobriu os temas 3 a 9)  -> pegar em temas.json o item com esse id.
 
+## Regra visual (pedido do Nelsi, 28/12/2026)
+Cada vídeo tem MODELO e CENÁRIO próprios. Nada de fundo genérico nem de layout repetido.
+- modelo = ["plantao", "cinema", "manchete", "dossie"][id mod 4]  -> campo "modelo" do roteiro.
+  plantao = faixas de risco, legenda palavra a palavra; cinema = tarjas pretas, títulos Anton;
+  manchete = barra vermelha de telejornal; dossie = relatório de investigação, papel e carimbos.
+- cenário = arquivo NOVO cenarios/<id>.py, desenhado para o caso do tema (local, equipamento,
+  roupa do personagem, hora do dia). Use cenarios/39.py como referência de estrutura.
+  Ele precisa definir desenhar(c, t, quadro, g) e, se quiser, ETIQUETA_Y.
+  "g" dá acesso às funções do gerador: g.trabalhador(c, x, y, escala, pose, t, cinto=, uniforme=, calca=,
+  colete=, capacete=, ang=, olhar=), g.rr, g.text, g.hexc, g.eout, g.eback, g.cl, g.W, g.H.
+  Poses: normal, aponta, pare, bracos, puxa. cinto=True desenha o cinto tipo paraquedista.
+  Cada cena do roteiro escolhe um "quadro" (ex.: vazio, em_cima, queda, correto) que o cenário desenha.
+  O mesmo cenário aparece nítido nas cenas do caso e desfocado atrás de abertura, listas, norma e fechamento.
+- Mude o cenário de verdade a cada tema: hospital, subestação, obra, mina, frigorífico, oficina, campo etc.
+  Cores do céu/ambiente, chão, equipamentos e uniforme devem combinar com o local do caso.
+- O jeito certo (quadro do checklist) mostra a proteção correta desenhada (ancoragem, bloqueio, EPC etc.).
+- Personagem sempre com capacete e uniforme. Nos quadros do erro, desenhe só o que faltou de fato no caso.
+
 ## Como gerar
 1. pip install --break-system-packages pycairo numpy scipy  (se faltar)
-2. Escrever roteiros/<id>.json no formato do exemplo roteiros/exemplo_nr33.json
+2. Escrever cenarios/<id>.py (cenário exclusivo do caso) e roteiros/<id>.json no formato de roteiros/39.json
+   (campos novos: "id", "modelo", "cenario": "cenarios/<id>.py", "quadro_fim" e "quadro" em cada cena)
 3. python3 gerar_video.py roteiros/<id>.json Estudo_de_Caso_<id>.mp4
+   Teste rápido: renderize e extraia quadros com ffmpeg; confira se o personagem não sai do quadro,
+   se nada fica atrás da legenda (faixa de y 1560 a 1840) ou dos cartões, e se a cena conta o caso sem texto.
 
 ## Formato do roteiro (JSON)
 - titulo, nr (aparece na etiqueta do topo, ex.: "NR-35 · ANCORAGEM")
 - cenas: lista de 8 a 9 cenas, duração total da lista entre 33 e 38 s. Cada cena tem "tipo", "duracao" (3,2 a 4,8 s), "legenda" (até 9 palavras) e "destaques" (1-2 palavras da legenda, em amarelo).
   - abertura: titulo, sub  (sempre a primeira, sem legenda)
-  - personagem: fundo ("ceu" ou "interno"), prop (tanque, telhado, painel, andaime, escada, maquina, quimico, escavacao ou omitir), pose (normal, aponta, pare, bracos), alerta (true/false), etiqueta (texto curto em maiúsculas)
-  - barras: titulo, barras [{rotulo, valor (número), texto, cor}], pose
+  - personagem: quadro (desenhado pelo cenário do caso), alerta (true/false), etiqueta (texto curto em maiúsculas)
+  - barras: titulo, barras [{rotulo, valor (número), texto, cor}], quadro
   - numero: valor (ex. "60%"), texto (com fonte entre parênteses). SÓ use número com fonte real e conhecida; sem fonte segura, não use esta cena.
   - lista: modo "x" (erros) ou "ok", titulo, itens (3 a 5, curtos)
   - checklist: titulo, itens (3 a 4) – a forma correta
