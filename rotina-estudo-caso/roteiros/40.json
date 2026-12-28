@@ -1,0 +1,20 @@
+{
+  "id": 40,
+  "modelo": "plantao",
+  "cenario": "cenarios/40.py",
+  "quadro_fim": "correto",
+  "titulo": "O buraco sem tampa",
+  "nr": "NR-8 · EDIFICAÇÕES",
+  "cenas": [
+    {"tipo": "abertura", "titulo": "O buraco sem tampa", "sub": "Aberturas no piso · NR-8", "duracao": 3.2, "quadro": "vazio"},
+    {"tipo": "personagem", "etiqueta": "MANUTENÇÃO NO PISO", "legenda": "Para a manutenção, a tampa da caixa foi retirada.", "destaques": ["tampa"], "duracao": 4.2, "quadro": "abriu"},
+    {"tipo": "personagem", "alerta": true, "etiqueta": "ABERTA E SEM AVISO", "legenda": "A equipe saiu e deixou o buraco aberto.", "destaques": ["aberto"], "duracao": 4.0, "quadro": "saiu"},
+    {"tipo": "personagem", "etiqueta": "VISÃO BLOQUEADA", "legenda": "Um colega passou carregando uma caixa.", "destaques": ["caixa"], "duracao": 4.0, "quadro": "visao"},
+    {"tipo": "personagem", "alerta": true, "etiqueta": "QUEDA!", "legenda": "Sem tampa, sem barreira, sem aviso: caiu.", "destaques": ["caiu"], "duracao": 4.0, "quadro": "queda"},
+    {"tipo": "lista", "modo": "x", "titulo": "O QUE FALTOU", "itens": ["Tampa recolocada", "Guarda-corpo com rodapé", "Isolamento e sinalização", "Planejamento da tarefa"], "legenda": "Bastava um minuto de proteção.", "destaques": ["proteção"], "duracao": 4.4, "quadro": "vazio"},
+    {"tipo": "checklist", "titulo": "ABERTURA PROTEGIDA", "itens": ["Tampa resistente e travada", "Guarda-corpo se ficar aberta", "Área isolada e sinalizada", "Nunca abandonar sem proteção"], "legenda": "Abriu o piso? Protegeu na hora.", "destaques": ["Protegeu"], "duracao": 4.8, "quadro": "correto"},
+    {"tipo": "norma", "norma": "NR-8", "texto": "As aberturas nos pisos e nas paredes devem ser protegidas de forma que impeçam a queda de pessoas ou objetos.", "legenda": "Buraco aberto é risco de queda.", "destaques": ["queda"], "duracao": 4.8, "quadro": "vazio"}
+  ],
+  "fechamento": {"frase": "Antes de abrir o piso, pergunte:", "destaque": "quem vai proteger essa abertura?"},
+  "legenda_post": "Era só uma manutenção rápida. A tampa da caixa de inspeção foi retirada e a equipe saiu para buscar ferramenta. Sem barreira, sem cone, sem aviso. Um colega passou carregando uma caixa e caiu no buraco.\n\nAbertura no piso não avisa. Quem está carregando material, distraído ou olhando para outro lado simplesmente não vê. E a queda de nível acontece justamente na tarefa que parecia simples demais para planejar.\n\nA NR-8 é clara: as aberturas nos pisos e nas paredes devem ser protegidas de forma que impeçam a queda de pessoas ou objetos. Na prática: tampa resistente e travada ou guarda-corpo com rodapé, área isolada e sinalizada, e nunca deixar a abertura sem proteção nem por um minuto.\n\nNa sua empresa, quem é o responsável por proteger uma abertura no piso durante a manutenção? Conta aqui.\n\n#NR8 #Edificacoes #SegurancaDoTrabalho #TST #PrevencaoAtiva #SST #PrevencaoDeQuedas"
+}

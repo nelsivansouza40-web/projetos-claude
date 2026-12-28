@@ -22,10 +22,21 @@ Cada vídeo tem MODELO e CENÁRIO próprios. Nada de fundo genérico nem de layo
 - O jeito certo (quadro do checklist) mostra a proteção correta desenhada (ancoragem, bloqueio, EPC etc.).
 - Personagem sempre com capacete e uniforme. Nos quadros do erro, desenhe só o que faltou de fato no caso.
 
+## Música e dinâmica (pedido do Nelsi, 28/12/2026)
+Os vídeos não podem repetir o mesmo padrão de música nem de movimento. O gerador tem 8 estilos de trilha
+e 6 dinâmicas de câmera (veja a lista no topo de trilhas.py).
+- musica: pulso, tensao, lofi, piano, trap, marimba, noticia, investigacao
+- dinamica: aproxima, afasta, deriva, diagonal, batida, impacto
+- Por padrão: musica = ESTILOS[(id*3) mod 8] e dinamica = DINAMICAS[(id*5+1) mod 6], então vídeos seguidos
+  (manhã e tarde) nunca saem iguais. Pode trocar pelo campo "musica"/"dinamica" do roteiro quando outro estilo
+  combinar melhor com o caso (ex.: tensao ou piano em caso com morte, marimba em vídeo de boas práticas),
+  desde que não repita a combinação do vídeo anterior (id-1).
+- O gerador imprime no início: modelo, musica (bpm) e dinamica. Informe os três na mensagem ao Nelsi.
+
 ## Como gerar
 1. pip install --break-system-packages pycairo numpy scipy  (se faltar)
 2. Escrever cenarios/<id>.py (cenário exclusivo do caso) e roteiros/<id>.json no formato de roteiros/39.json
-   (campos novos: "id", "modelo", "cenario": "cenarios/<id>.py", "quadro_fim" e "quadro" em cada cena)
+   (campos: "id", "modelo", "cenario": "cenarios/<id>.py", "quadro_fim", "quadro" em cada cena; opcionais "musica" e "dinamica")
 3. python3 gerar_video.py roteiros/<id>.json Estudo_de_Caso_<id>.mp4
    Teste rápido: renderize e extraia quadros com ffmpeg; confira se o personagem não sai do quadro,
    se nada fica atrás da legenda (faixa de y 1560 a 1840) ou dos cartões, e se a cena conta o caso sem texto.

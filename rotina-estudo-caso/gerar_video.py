@@ -12,6 +12,8 @@ Cada vídeo tem:
 """
 import sys, json, math, os, subprocess, random, hashlib, importlib.util
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trilhas
 try:
     import cairo
 except ImportError:
@@ -657,7 +659,9 @@ def render(rot, saida, base):
     CEN = carregar_cenario(os.path.join(base, rot['cenario']) if not os.path.isabs(rot['cenario']) else rot['cenario'])
     rng = random.Random(hs); trs = TRANS_MOD[nome][:]; rng.shuffle(trs)
     LOGO = load_png(A('logo.png')); NELSI = load_png(A('nelsi_card.png'))
-    cenas = rot['cenas']; T = 0.5
+    EST, DIN = trilhas.escolher(int(rot.get('id', hs)), rot); BPM = trilhas.bpm_de(EST, hs)
+    print(f'modelo={nome} musica={EST} ({BPM} bpm) dinamica={DIN}')
+    cenas = rot['cenas']; T = trilhas.TRANS_TEMPO[DIN]
     tl = []; t = 0
     for sc in cenas:
         d = float(sc.get('duracao', 4.5)); tl.append((t, d, sc)); t += d
@@ -671,9 +675,9 @@ def render(rot, saida, base):
     def draw_scene(cc, item, lt):
         t0, d, sc = item
         cc.save()
-        k = 1+0.035*cl(lt/d)
         sh = math.sin(lt*50)*12*cl(1-(lt-0.5)/0.35) if sc.get('alerta') and 0.5 < lt < 0.85 else 0
-        cc.translate(W/2+sh, H/2); cc.scale(k, k); cc.translate(-W/2, -H/2)
+        cc.translate(sh, 0)
+        trilhas.camera(cc, DIN, lt, d, tl.index(item), BPM, W, H, cl, eout)
         if sc['tipo'] == '_fim':
             fechamento(cc, rot['fechamento'], lt, d); cc.restore(); acabamento(cc, lt); return
         TIPOS[sc['tipo']](cc, sc, lt, d)
@@ -696,7 +700,7 @@ def render(rot, saida, base):
             transicao(cairo.Context(surf), prev, kind, eout(lt/T) if kind not in ('flash', 'glitch') else lt/T, hs+j)
         surf.flush(); p.stdin.write(bytes(surf.get_data()))
     p.stdin.close(); p.wait()
-    musica(total, hs, wav, [x[0] for x in tl[1:]])
+    trilhas.musica(total, hs, wav, [x[0] for x in tl[1:]], estilo=EST, bpm=BPM)
     CP = "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='© NELSIVAN - TsT/Eng. Seg':fontsize=28:fontcolor=white@0.7:borderw=2:bordercolor=black@0.5:x=w-tw-27:y=h-th-33"
     fc = (f"[0:v]{CP},fps=30,format=yuv420p,setsar=1[a];[2:v]scale=1080:1920:flags=lanczos,fps=30,format=yuv420p,setsar=1,{CP}[b];"
           f"[a][b]xfade=transition=fadeblack:duration=0.5:offset={total-0.5:.2f}[v];"
