@@ -1,0 +1,23 @@
+{
+  "id": 42,
+  "modelo": "manchete",
+  "cenario": "cenarios/42.py",
+  "quadro_fim": "correto",
+  "musica": "noticia",
+  "dinamica": "impacto",
+  "titulo": "O raio no campo aberto",
+  "nr": "NR-21 · TRABALHO A CÉU ABERTO",
+  "cenas": [
+    {"tipo": "abertura", "titulo": "O raio no campo aberto", "sub": "Trabalho a céu aberto · NR-21", "duracao": 3.2, "quadro": "vazio"},
+    {"tipo": "personagem", "etiqueta": "CONSERTO DE CERCA", "legenda": "A equipe consertava a cerca no pasto aberto.", "destaques": ["pasto"], "duracao": 4.0, "quadro": "trabalhando"},
+    {"tipo": "personagem", "alerta": true, "etiqueta": "TROVÕES", "legenda": "O céu fechou e os trovões começaram.", "destaques": ["trovões"], "duracao": 3.4, "quadro": "nuvens"},
+    {"tipo": "personagem", "etiqueta": "SÓ MAIS UM POUCO", "legenda": "Decidiram terminar o serviço antes de parar.", "destaques": ["terminar"], "duracao": 3.8, "quadro": "continua"},
+    {"tipo": "personagem", "alerta": true, "etiqueta": "RAIO!", "legenda": "O raio atingiu a cerca e derrubou o trabalhador.", "destaques": ["raio"], "duracao": 3.6, "quadro": "raio"},
+    {"tipo": "personagem", "etiqueta": "ISSO NÃO É ABRIGO", "legenda": "Cerca de arame e árvore isolada não protegem ninguém.", "destaques": ["não", "protegem"], "duracao": 4.2, "quadro": "arvore"},
+    {"tipo": "lista", "modo": "x", "titulo": "O QUE FALTOU", "itens": ["Previsão do tempo", "Regra clara para parar", "Abrigo seguro por perto", "Equipe treinada no risco"], "legenda": "Ninguém tinha regra para parar o serviço.", "destaques": ["parar"], "duracao": 4.4, "quadro": "continua"},
+    {"tipo": "checklist", "titulo": "TEMPESTADE À VISTA", "itens": ["Ouviu trovão: pare tudo", "Abrigo fechado ou veículo fechado", "Longe de cercas e árvores", "Volte 30 min após o último trovão"], "legenda": "Trovão é o aviso: hora de se abrigar.", "destaques": ["abrigar"], "duracao": 4.8, "quadro": "correto"},
+    {"tipo": "norma", "norma": "NR-21", "texto": "Nos trabalhos a céu aberto, é obrigatória a existência de abrigos, ainda que rústicos, capazes de proteger os trabalhadores contra intempéries.", "legenda": "Tempestade é intempérie: a NR-21 exige abrigo.", "destaques": ["NR-21", "abrigo"], "duracao": 4.8, "quadro": "vazio"}
+  ],
+  "fechamento": {"frase": "Antes de seguir no campo, pergunte:", "destaque": "tem trovão? onde fica o abrigo?"},
+  "legenda_post": "O céu fechou, os trovões começaram e a equipe decidiu terminar o conserto da cerca antes de parar. O raio atingiu o arame e derrubou o trabalhador.\n\nNo campo aberto, quem está perto de cerca de arame, árvore isolada ou máquina está no lugar mais exposto. Se dá para ouvir o trovão, o raio já pode chegar até você. Não existe \"só mais um pouco\" com tempestade.\n\nA NR-21 exige que nos trabalhos a céu aberto existam abrigos, ainda que rústicos, capazes de proteger os trabalhadores contra intempéries. E a NR-1 garante ao trabalhador o direito de interromper a atividade diante de risco grave e iminente, avisando o superior. Na prática: regra clara de paralisação ao primeiro trovão, abrigo fechado ou veículo fechado, distância de cercas e árvores e retorno só 30 minutos após o último trovão.\n\nNa sua frente de trabalho, quem decide parar quando a tempestade chega? Existe regra escrita? Conta aqui.\n\n#NR21 #TrabalhoACeuAberto #Raios #SegurancaDoTrabalho #TST #PrevencaoAtiva #SST"
+}
