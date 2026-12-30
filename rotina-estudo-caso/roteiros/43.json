@@ -1,0 +1,23 @@
+{
+  "id": 43,
+  "modelo": "dossie",
+  "cenario": "cenarios/43.py",
+  "quadro_fim": "correto",
+  "musica": "investigacao",
+  "dinamica": "diagonal",
+  "titulo": "A mangueira de ar na pele",
+  "nr": "NR-12 · AR COMPRIMIDO",
+  "cenas": [
+    {"tipo": "abertura", "titulo": "A mangueira de ar na pele", "sub": "Ar comprimido · NR-12", "duracao": 3.4, "quadro": "vazio"},
+    {"tipo": "personagem", "etiqueta": "USINAGEM NO TORNO", "legenda": "Fim do turno na oficina de usinagem.", "destaques": ["usinagem"], "duracao": 3.6, "quadro": "usinando"},
+    {"tipo": "personagem", "etiqueta": "ROUPA CHEIA DE CAVACO", "legenda": "Uniforme coberto de cavaco e pó metálico.", "destaques": ["cavaco"], "duracao": 3.4, "quadro": "sujo"},
+    {"tipo": "personagem", "alerta": true, "etiqueta": "JATO NO CORPO", "legenda": "Ele pegou a pistola e soprou a própria roupa.", "destaques": ["própria", "roupa"], "duracao": 4.2, "quadro": "jato"},
+    {"tipo": "personagem", "alerta": true, "etiqueta": "LESÃO", "legenda": "O jato atingiu o pescoço e feriu a pele.", "destaques": ["feriu"], "duracao": 3.6, "quadro": "lesao"},
+    {"tipo": "personagem", "etiqueta": "POR ONDE O AR ENTRA", "legenda": "O ar pode entrar pela pele até o sangue.", "destaques": ["sangue"], "duracao": 4.4, "quadro": "perigo"},
+    {"tipo": "lista", "modo": "x", "titulo": "O QUE FALTOU", "itens": ["Proibição de ar no corpo", "Treinamento sobre o risco", "Escova ou aspirador no posto", "Supervisão no fim do turno"], "legenda": "Ninguém tinha dito que aquilo era proibido.", "destaques": ["proibido"], "duracao": 4.4, "quadro": "sujo"},
+    {"tipo": "checklist", "titulo": "LIMPEZA SEGURA", "itens": ["Ar só na peça, nunca no corpo", "Roupa: escova ou aspirador", "Óculos e protetor facial no jato", "Bico de segurança na pistola"], "legenda": "Roupa se limpa com escova, não com ar.", "destaques": ["escova"], "duracao": 4.8, "quadro": "correto"},
+    {"tipo": "norma", "norma": "NR-12", "texto": "Máquinas e equipamentos exigem procedimentos de trabalho e segurança por escrito e trabalhadores capacitados para operar, limpar e fazer manutenção.", "legenda": "O procedimento escrito precisa proibir o ar no corpo.", "destaques": ["proibir"], "duracao": 4.6, "quadro": "vazio"}
+  ],
+  "fechamento": {"frase": "Antes de pegar a pistola de ar, pergunte:", "destaque": "estou mirando na peça ou em alguém?"},
+  "legenda_post": "Fim do turno, uniforme coberto de cavaco. O trabalhador pegou a pistola de ar comprimido e soprou a própria roupa. O jato atingiu o pescoço e feriu a pele.\n\nAr comprimido não é espanador. Apontado para o corpo, o jato pode romper a pele e levar ar para a corrente sanguínea, lançar partículas nos olhos e lesionar os ouvidos. E o pior: muita gente faz isso todo dia achando normal.\n\nA NR-12 exige procedimentos de trabalho e segurança por escrito e trabalhadores capacitados para operar, limpar e fazer manutenção em máquinas e equipamentos. Esse procedimento precisa dizer com todas as letras: ar comprimido só na peça, nunca no corpo. Para a roupa, escova ou aspirador. No uso do jato, óculos e protetor facial (NR-6) e pistola com bico de segurança.\n\nNa sua empresa, o procedimento de ar comprimido proíbe soprar a roupa? Conta aqui nos comentários.\n\n#NR12 #ArComprimido #SegurancaDoTrabalho #TST #PrevencaoAtiva #SST #Usinagem"
+}
