@@ -1,0 +1,23 @@
+{
+  "id": 45,
+  "modelo": "cinema",
+  "cenario": "cenarios/45.py",
+  "quadro_fim": "correto",
+  "musica": "tensao",
+  "dinamica": "batida",
+  "titulo": "O CA vencido",
+  "nr": "NR-6 · CERTIFICADO DE APROVAÇÃO",
+  "cenas": [
+    {"tipo": "abertura", "titulo": "O CA vencido", "sub": "Certificado de Aprovação · NR-6", "duracao": 3.4, "quadro": "vazio"},
+    {"tipo": "personagem", "etiqueta": "COMPRA PELO PREÇO", "legenda": "As luvas novas foram compradas pelo menor preço.", "destaques": ["menor", "preço"], "duracao": 3.6, "quadro": "compra"},
+    {"tipo": "personagem", "alerta": true, "etiqueta": "NINGUÉM CONFERIU", "legenda": "O CA estava vencido e ninguém conferiu.", "destaques": ["vencido"], "duracao": 4.0, "quadro": "vencido"},
+    {"tipo": "personagem", "etiqueta": "DILUIÇÃO DE CORROSIVO", "legenda": "No dia seguinte, a luva foi usada na diluição.", "destaques": ["diluição"], "duracao": 3.4, "quadro": "uso"},
+    {"tipo": "personagem", "alerta": true, "etiqueta": "A LUVA ROMPEU", "legenda": "A luva rompeu e o produto atingiu a mão.", "destaques": ["rompeu", "mão"], "duracao": 4.0, "quadro": "falha"},
+    {"tipo": "personagem", "etiqueta": "O QUE O CA GARANTE", "legenda": "O CA mostra que o EPI foi avaliado e aprovado.", "destaques": ["avaliado", "aprovado"], "duracao": 4.2, "quadro": "porque"},
+    {"tipo": "lista", "modo": "x", "titulo": "O QUE FALTOU", "itens": ["Consulta do CA na compra", "Conferência no recebimento", "Luva indicada para o produto", "Inspeção antes do uso"], "legenda": "A economia na compra saiu cara na mão.", "destaques": ["cara"], "duracao": 4.4, "quadro": "vencido"},
+    {"tipo": "checklist", "titulo": "COMPRA SEGURA", "itens": ["CA consultado e válido", "Número do CA marcado no EPI", "Luva certa para o produto", "Luva inspecionada antes do uso"], "legenda": "Antes de comprar, consulte o CA no sistema oficial.", "destaques": ["consulte", "CA"], "duracao": 4.6, "quadro": "correto"},
+    {"tipo": "norma", "norma": "NR-6", "texto": "O EPI só pode ser vendido ou utilizado com Certificado de Aprovação. Cabe ao empregador adquirir o EPI adequado ao risco e com CA.", "legenda": "Sem CA, não é EPI: é só aparência.", "destaques": ["Sem", "CA"], "duracao": 4.6, "quadro": "vazio"}
+  ],
+  "fechamento": {"frase": "Antes de entregar o EPI, pergunte:", "destaque": "o CA dele foi conferido?"},
+  "legenda_post": "As luvas novas chegaram ao almoxarifado. Foram compradas pelo menor preço e ninguém olhou o CA. Ele estava vencido. Na diluição de um produto corrosivo, a luva rompeu e o produto atingiu a mão do trabalhador.\n\nO Certificado de Aprovação não é burocracia. É o documento que mostra que aquele EPI foi avaliado e aprovado para proteger contra um risco específico. Sem CA válido, ninguém sabe se a luva aguenta o produto que vai manusear.\n\nA NR-6 determina que o EPI só pode ser vendido ou utilizado com Certificado de Aprovação, e cabe ao empregador adquirir o EPI adequado ao risco e com CA. Na prática: consulte o CA no sistema oficial do Ministério do Trabalho antes da compra, confira o número marcado no EPI no recebimento, escolha a luva indicada para o produto químico e inspecione antes de usar.\n\nNa sua empresa, quem confere o CA antes de o EPI chegar ao trabalhador? Conta aqui nos comentários.\n\n#NR6 #EPI #CertificadoDeAprovacao #SegurancaDoTrabalho #TST #PrevencaoAtiva #SST"
+}
