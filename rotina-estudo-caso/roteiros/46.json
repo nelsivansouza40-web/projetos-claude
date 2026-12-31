@@ -1,0 +1,23 @@
+{
+  "id": 46,
+  "modelo": "manchete",
+  "cenario": "cenarios/46.py",
+  "quadro_fim": "correto",
+  "musica": "noticia",
+  "dinamica": "diagonal",
+  "titulo": "A rede de proteção rasgada",
+  "nr": "NR-18 · PROTEÇÃO CONTRA QUEDAS",
+  "cenas": [
+    {"tipo": "abertura", "titulo": "A rede de proteção rasgada", "sub": "Proteção contra quedas · NR-18", "duracao": 3.4, "quadro": "vazio"},
+    {"tipo": "personagem", "etiqueta": "ALVENARIA NO ANDAIME", "legenda": "Na obra, o pedreiro assentava blocos no andaime.", "destaques": ["andaime"], "duracao": 3.8, "quadro": "trabalho"},
+    {"tipo": "personagem", "alerta": true, "etiqueta": "UM BLOCO ESCAPOU", "legenda": "Um bloco escapou da mão e caiu.", "destaques": ["caiu"], "duracao": 3.4, "quadro": "queda"},
+    {"tipo": "personagem", "alerta": true, "etiqueta": "A REDE ESTAVA RASGADA", "legenda": "A rede de proteção não segurou: estava rasgada.", "destaques": ["rasgada"], "duracao": 4.0, "quadro": "rasgo"},
+    {"tipo": "personagem", "etiqueta": "PASSAGEM SEM ISOLAMENTO", "legenda": "O bloco caiu na passagem, sem isolamento embaixo.", "destaques": ["passagem"], "duracao": 3.6, "quadro": "passagem"},
+    {"tipo": "personagem", "etiqueta": "NINGUÉM INSPECIONOU", "legenda": "O rasgo já existia, mas ninguém inspecionou a rede.", "destaques": ["inspecionou"], "duracao": 4.0, "quadro": "inspecao"},
+    {"tipo": "lista", "modo": "x", "titulo": "O QUE FALTOU", "itens": ["Inspeção periódica da rede", "Troca da rede danificada", "Isolamento da área abaixo", "Plataforma organizada"], "legenda": "Proteção sem inspeção vira enfeite na fachada.", "destaques": ["inspeção"], "duracao": 4.4, "quadro": "inspecao"},
+    {"tipo": "checklist", "titulo": "REDE QUE PROTEGE", "itens": ["Rede inspecionada antes do uso", "Rede danificada trocada na hora", "Área abaixo isolada e sinalizada", "Material organizado no andaime"], "legenda": "Inspecione a rede e isole a área de baixo.", "destaques": ["Inspecione", "isole"], "duracao": 4.6, "quadro": "correto"},
+    {"tipo": "norma", "norma": "NR-18", "texto": "A NR-18 exige proteção coletiva onde houver risco de queda de trabalhadores ou de projeção de materiais. Essa proteção deve ser mantida em condições de uso.", "legenda": "Rede rasgada não protege ninguém.", "destaques": ["não", "protege"], "duracao": 4.4, "quadro": "vazio"}
+  ],
+  "fechamento": {"frase": "Antes de liberar o andaime, pergunte:", "destaque": "a rede foi inspecionada hoje?"},
+  "legenda_post": "O pedreiro assentava blocos no andaime quando um bloco escapou da mão. Logo abaixo havia uma rede de proteção. O bloco passou direto por ela: a rede estava rasgada, e ninguém tinha percebido, porque ninguém inspecionava. O bloco caiu na passagem, que também não estava isolada.\n\nRede de proteção não é item de fachada. Ela só funciona se estiver inteira, bem fixada e conferida. Um rasgo pequeno na malha é suficiente para deixar passar o material que ela deveria segurar.\n\nA NR-18 exige proteção coletiva onde houver risco de queda de trabalhadores ou de projeção de materiais, e essa proteção precisa ser mantida em condições de uso. Na prática: inspecione a rede antes de liberar o trabalho e de forma periódica, troque na hora a rede danificada, isole e sinalize a área de baixo e mantenha o material organizado na plataforma.\n\nNa sua obra, quem inspeciona a rede de proteção e com que frequência? Conta aqui nos comentários.\n\n#NR18 #ConstrucaoCivil #ProtecaoColetiva #SegurancaDoTrabalho #TST #PrevencaoAtiva #SST"
+}
