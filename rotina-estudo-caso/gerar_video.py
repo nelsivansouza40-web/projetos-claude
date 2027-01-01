@@ -4,7 +4,7 @@ Uso: python3 gerar_video.py roteiro.json saida.mp4
 Requisitos: python3, pycairo (ou cairocffi), numpy, scipy, ffmpeg.
 
 Cada vídeo tem:
-  - um MODELO visual (roteiro["modelo"]): plantao, dossie, cinema ou manchete;
+  - um ESTILO visual (roteiro["estilo"]): hq, blueprint, neon ou giz (estilos.py); os modelos antigos (campo "modelo") ainda funcionam;
   - um CENÁRIO próprio do caso (roteiro["cenario"] = "cenarios/<id>.py"), que desenha
     o local, os equipamentos e o personagem de cada quadro. Esse cenário aparece em
     TODAS as cenas (nítido nas cenas do caso, desfocado por trás de listas, norma,
@@ -13,7 +13,8 @@ Cada vídeo tem:
 import sys, json, math, os, subprocess, random, hashlib, importlib.util
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import trilhas
+import trilhas, estilos
+estilos.instalar_fontes(os.path.dirname(os.path.abspath(__file__)))
 try:
     import cairo
 except ImportError:
@@ -41,12 +42,13 @@ def rr(c, x, y, w, h, r):
     c.new_path(); c.arc(x+w-r, y+r, r, -math.pi/2, 0); c.arc(x+w-r, y+h-r, r, 0, math.pi/2)
     c.arc(x+r, y+h-r, r, math.pi/2, math.pi); c.arc(x+r, y+r, r, math.pi, 1.5*math.pi); c.close_path()
 def font(c, size, bold=True, fam=None):
-    c.select_font_face(fam or F_BOLD, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL); c.set_font_size(size)
+    c.select_font_face(fam or F_BOLD, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if (bold and fam not in estilos.SO_REGULAR) else cairo.FONT_WEIGHT_NORMAL); c.set_font_size(size)
 def tw(c, s): return c.text_extents(s).x_advance
 def src(c, col, a=1):
     if isinstance(col, str): c.set_source_rgba(*hexc(col, a))
     else: c.set_source_rgba(col[0], col[1], col[2], a)
 def text(c, s, x, y, size, col, bold=True, align='l', a=1, fam=None):
+    if fam == 'Orbitron': s = s.replace('·', '-').replace('º', 'o')
     font(c, size, bold, fam); w = tw(c, s)
     if align == 'c': x -= w/2
     elif align == 'r': x -= w
@@ -73,6 +75,7 @@ MODELOS = {
     'manchete': dict(fonte='Inter', titulo='Anton', mono='Inter', card='#FFFFFF', card_txt='#111111', head='#C8102E', head_txt='#FFFFFF',
                      painel='#FFFFFF', painel_txt='#111111', mau='#C8102E', bom='#1B7F3B', veu='#111111', destaque='#C8102E', papel=None),
 }
+MODELOS.update(estilos.MODELOS)
 MOD = dict(MODELOS['plantao'], nome='plantao')
 
 # ---------- personagem ----------
@@ -139,6 +142,7 @@ def carregar_cenario(path):
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 def palco(c, t, quadro, desfoque=False, veu=0.0):
     """Desenha o cenário do caso no quadro pedido. desfoque/veu = versão de fundo para cartões."""
+    if MOD['nome'] in estilos.NOMES: return estilos.palco(G, c, t, quadro, desfoque, veu)
     if desfoque:
         k = 6; small = cairo.ImageSurface(cairo.FORMAT_ARGB32, W//k, H//k); sc_ = cairo.Context(small)
         sc_.scale(1/k, 1/k); CEN.desenhar(sc_, t, quadro, G); small.flush()
@@ -198,6 +202,7 @@ def logo_pill(c, x, y, cor_fundo=(1, 1, 1), cor_txt=None, a=0.95):
 
 def topo(c, rot, t=1):
     nr = rot['nr']; u = eout(t/0.4); m = MOD['nome']
+    if m in estilos.NOMES: return estilos.topo(G, c, rot, t)
     if m == 'plantao':
         font(c, 26); w = tw(c, nr)+44
         c.save(); c.translate(-(1-u)*300, 0)
@@ -233,6 +238,7 @@ def topo(c, rot, t=1):
 def legenda(c, s, destaques, t0, dur, t):
     if t < t0: return
     m = MOD['nome']; dest = set(d.lower() for d in destaques)
+    if m in estilos.NOMES: return estilos.legenda(G, c, s, destaques, t0, dur, t)
     eh = lambda w: w.strip('.,!?:;"').lower() in dest
     if m == 'plantao':
         size = 60; lines = wrap(c, s, size, 900); words = s.split()
@@ -308,12 +314,14 @@ def legenda(c, s, destaques, t0, dur, t):
 
 # ---------- tipos de cena ----------
 def alerta_overlay(c, t):
+    if MOD['nome'] in estilos.NOMES: return estilos.alerta(G, c, t)
     p = (math.sin(t*6)+1)/2
     g = cairo.RadialGradient(W/2, H/2, H*0.3, W/2, H/2, H*0.75)
     g.add_color_stop_rgba(0, 0.84, 0.16, 0.16, 0); g.add_color_stop_rgba(1, 0.84, 0.16, 0.16, 0.18+0.17*p)
     c.rectangle(0, 0, W, H); c.set_source(g); c.fill()
     if 0.5 < t < 0.7: c.set_source_rgba(1, 1, 1, 0.5*(1-(t-0.5)/0.2)); c.paint()
 def etiqueta(c, s, t, alerta):
+    if MOD['nome'] in estilos.NOMES: return estilos.etiqueta(G, c, s, t, alerta)
     u = eout((t-0.45)/0.4); y = getattr(CEN, 'ETIQUETA_Y', 600)
     tr = math.sin(t*45)*10*cl(1-(t-0.5)/0.6) if alerta and t > 0.5 else 0
     m = MOD['nome']
@@ -340,6 +348,7 @@ def titulo_bloco(c, s, cx, y, cor, u):
     elif m == 'manchete': faixa(c, s, cx, y, cor, 50, u, 0, 'Anton', '#FFFFFF', 0)
     else: faixa(c, s, cx, y, cor, 50, u)
 def cena_lista(c, sc, t, d):
+    if MOD['nome'] in estilos.NOMES: return estilos.lista(G, c, sc, t, d)
     palco(c, t, sc.get('quadro', 'vazio'), desfoque=True, veu=0.55)
     x_mode = sc.get('modo') == 'x'; cor = MOD['mau'] if x_mode else MOD['bom']
     titulo_bloco(c, sc['titulo'], 540, 330, cor, eout(t/0.4))
@@ -363,6 +372,7 @@ def cena_lista(c, sc, t, d):
             else: c.move_to(-15, 0); c.line_to(-4, 12); c.line_to(16, -14); c.stroke()
             c.restore()
 def cena_checklist(c, sc, t, d):
+    if MOD['nome'] in estilos.NOMES: return estilos.checklist(G, c, sc, t, d)
     palco(c, t, sc.get('quadro', 'correto'))
     u = eout(t/0.4); itens = sc['itens']; rowh = 72; y0 = 150 if MOD['nome'] != 'manchete' else 175
     h = 130+len(itens)*rowh; raio = 4 if MOD['nome'] in ('dossie', 'manchete') else 30
@@ -413,6 +423,7 @@ def cena_numero(c, sc, t, d):
     for k, ln in enumerate(wrap(c, sc['texto'], 52, 900)):
         a = cl((t-0.8-k*0.15)/0.35); text(c, ln, 540, 1060+k*70+(1-a)*30, 52, '#FFFFFF', align='c', a=a)
 def cena_norma(c, sc, t, d):
+    if MOD['nome'] in estilos.NOMES: return estilos.norma(G, c, sc, t, d)
     palco(c, t, sc.get('quadro', 'vazio'), desfoque=True, veu=0.5)
     u = eback(t/0.5); raio = 4 if MOD['nome'] in ('dossie', 'manchete') else 36
     c.save(); c.translate(540, 800); c.scale(0.85+0.15*cl(u), 0.85+0.15*cl(u)); c.translate(-540, -800)
@@ -436,6 +447,7 @@ def cena_norma(c, sc, t, d):
         carimbo(c, 'EXIGÊNCIA LEGAL', 760, 1130, 34, MOD['mau'], cl((t-1.6)/0.3), -0.1)
     c.restore()
 def cena_abertura(c, sc, t, d):
+    if MOD['nome'] in estilos.NOMES: return estilos.abertura(G, c, sc, t, d)
     m = MOD['nome']; caso = ROT.get('id', '')
     if m == 'plantao':
         palco(c, t, sc.get('quadro', 'vazio'), desfoque=True, veu=0.78); particulas(c, t, ACC, 40)
@@ -579,7 +591,7 @@ def musica(dur, seed, path, cortes=()):
 # ---------- montagem ----------
 TRANSICOES = ['circulo', 'cortina', 'persiana', 'flash', 'glitch', 'zoom', 'slide', 'sobe', 'quadrados']
 TRANS_MOD = {'plantao': TRANSICOES, 'dossie': ['slide', 'sobe', 'persiana', 'flash'], 'cinema': ['zoom', 'flash', 'cortina'],
-             'manchete': ['slide', 'glitch', 'quadrados', 'sobe']}
+             'manchete': ['slide', 'glitch', 'quadrados', 'sobe'], **estilos.TRANS}
 def transicao(c, prev, kind, u, rng_seed):
     if kind == 'slide':
         c.save(); c.set_source_surface(prev, -u*W, 0); c.paint(); c.restore()
@@ -631,6 +643,7 @@ def transicao(c, prev, kind, u, rng_seed):
 def acabamento(c, t):
     """moldura própria do modelo, desenhada por cima da cena."""
     m = MOD['nome']
+    if m in estilos.NOMES: return estilos.acabamento(G, c, t)
     if m == 'cinema':
         c.rectangle(0, 0, W, 140); c.rectangle(0, 1560, W, H-1560); c.set_source_rgba(0, 0, 0, 1); c.fill()
     elif m == 'dossie':
@@ -647,12 +660,14 @@ def render(rot, saida, base):
     global LOGO, NELSI, ACC, NAVY, MOD, CEN, G, ROT
     ROT = rot
     hs = int(hashlib.md5(rot['titulo'].encode()).hexdigest()[:8], 16)
-    nome = rot.get('modelo', 'plantao'); MOD = dict(MODELOS[nome], nome=nome)
+    nome = estilos.escolher(rot.get('id', hs), rot) if rot.get('estilo') or not rot.get('modelo') else rot['modelo']
+    MOD = dict(MODELOS[nome], nome=nome)
     if nome == 'plantao':
         ACC = ['#F5C518', '#FF8A1F', '#22D3EE', '#A3E635', '#FF5C8A'][hs % 5]
         NAVY = ['#14213D', '#1A1F3A', '#0F2A33', '#231A3A'][(hs // 15) % 4]
     elif nome == 'dossie': ACC = '#B3261E'
     elif nome == 'cinema': ACC = ['#F5C518', '#FF8A1F', '#22D3EE'][hs % 3]
+    elif nome in estilos.NOMES: ACC = estilos.ACENTO[nome]; NAVY = estilos.NAVY_EST[nome]
     else: ACC = '#C8102E'
     G = sys.modules[__name__]
     if not rot.get('cenario'): raise SystemExit('roteiro sem "cenario": cada vídeo precisa de cenarios/<id>.py próprio')
@@ -660,7 +675,7 @@ def render(rot, saida, base):
     rng = random.Random(hs); trs = TRANS_MOD[nome][:]; rng.shuffle(trs)
     LOGO = load_png(A('logo.png')); NELSI = load_png(A('nelsi_card.png'))
     EST, DIN = trilhas.escolher(int(rot.get('id', hs)), rot); BPM = trilhas.bpm_de(EST, hs)
-    print(f'modelo={nome} musica={EST} ({BPM} bpm) dinamica={DIN}')
+    print(f'estilo={nome} musica={EST} ({BPM} bpm) dinamica={DIN}')
     cenas = rot['cenas']; T = trilhas.TRANS_TEMPO[DIN]
     tl = []; t = 0
     for sc in cenas:

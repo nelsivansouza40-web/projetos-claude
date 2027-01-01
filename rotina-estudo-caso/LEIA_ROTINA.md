@@ -4,11 +4,22 @@
 Fuso America/Belem. dias = (data de hoje - 2026-12-13) em dias. turno = 0 se for manhã, 1 se for tarde/noite.
 id = ((dias*2 + turno + 8) mod 60) + 1   (lote manual cobriu os temas 3 a 9)  -> pegar em temas.json o item com esse id.
 
-## Regra visual (pedido do Nelsi, 28/12/2026)
-Cada vídeo tem MODELO e CENÁRIO próprios. Nada de fundo genérico nem de layout repetido.
-- modelo = ["plantao", "cinema", "manchete", "dossie"][id mod 4]  -> campo "modelo" do roteiro.
-  plantao = faixas de risco, legenda palavra a palavra; cinema = tarjas pretas, títulos Anton;
-  manchete = barra vermelha de telejornal; dossie = relatório de investigação, papel e carimbos.
+## Regra visual (pedido do Nelsi, 01/01/2027 – substitui os "modelos" antigos)
+O Nelsi reclamou que os vídeos pareciam todos iguais: o boneco vetorial chapado, os cartões e a legenda
+saíam sempre com a mesma cara. Agora cada vídeo sai num ESTILO VISUAL completo, em rodízio:
+- estilo = ["hq", "blueprint", "neon", "giz"][id mod 4]  -> campo "estilo" do roteiro (NÃO use mais o campo "modelo").
+  hq        = história em quadrinhos: contorno preto grosso, cores chapadas, retícula, quadro de HQ na página,
+              balão de explosão nos alertas, legenda em caixa amarela (fonte Bangers).
+  blueprint = planta técnica: cena em linhas brancas sobre papel azul quadriculado, carimbo de prancha,
+              letra de desenhista (Architects Daughter).
+  neon      = fundo preto, cena em contorno neon com brilho, legenda cinética em blocos grandes (Orbitron).
+  giz       = quadro-negro de sala de aula: traço de giz na lousa verde, moldura de madeira, letra à mão (Kalam).
+- O estilo é aplicado pelo gerador (estilos.py) sobre o cenário e em todos os elementos: abertura, etiquetas,
+  legenda, listas, checklist, norma e transições. As fontes ficam em assets/fontes e são instaladas sozinhas.
+- Nunca repita o estilo do vídeo anterior (id-1). Só troque o estilo da fórmula se houver motivo forte.
+- Na mensagem ao Nelsi, informe o estilo usado (em vez de "modelo").
+- O cenário continua sendo desenhado em vetor (cenarios/<id>.py): o filtro do estilo transforma esse desenho.
+  Por isso desenhe formas bem definidas, com contraste entre as áreas (o contorno nasce das bordas de cor).
 - cenário = arquivo NOVO cenarios/<id>.py, desenhado para o caso do tema (local, equipamento,
   roupa do personagem, hora do dia). Use cenarios/39.py como referência de estrutura.
   Ele precisa definir desenhar(c, t, quadro, g) e, se quiser, ETIQUETA_Y.
@@ -31,12 +42,12 @@ e 6 dinâmicas de câmera (veja a lista no topo de trilhas.py).
   (manhã e tarde) nunca saem iguais. Pode trocar pelo campo "musica"/"dinamica" do roteiro quando outro estilo
   combinar melhor com o caso (ex.: tensao ou piano em caso com morte, marimba em vídeo de boas práticas),
   desde que não repita a combinação do vídeo anterior (id-1).
-- O gerador imprime no início: modelo, musica (bpm) e dinamica. Informe os três na mensagem ao Nelsi.
+- O gerador imprime no início: estilo, musica (bpm) e dinamica. Informe os três na mensagem ao Nelsi.
 
 ## Como gerar
 1. pip install --break-system-packages pycairo numpy scipy  (se faltar)
 2. Escrever cenarios/<id>.py (cenário exclusivo do caso) e roteiros/<id>.json no formato de roteiros/39.json
-   (campos: "id", "modelo", "cenario": "cenarios/<id>.py", "quadro_fim", "quadro" em cada cena; opcionais "musica" e "dinamica")
+   (campos: "id", "estilo", "cenario": "cenarios/<id>.py", "quadro_fim", "quadro" em cada cena; opcionais "musica" e "dinamica")
 3. python3 gerar_video.py roteiros/<id>.json Estudo_de_Caso_<id>.mp4
    Teste rápido: renderize e extraia quadros com ffmpeg; confira se o personagem não sai do quadro,
    se nada fica atrás da legenda (faixa de y 1560 a 1840) ou dos cartões, e se a cena conta o caso sem texto.

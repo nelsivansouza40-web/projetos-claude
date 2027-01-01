@@ -1,0 +1,123 @@
+{
+  "id": 48,
+  "cenario": "cenarios/48.py",
+  "quadro_fim": "correto",
+  "musica": "investigacao",
+  "dinamica": "afasta",
+  "titulo": "O vigia que entrou",
+  "nr": "NR-33 · VIGIA",
+  "cenas": [
+    {
+      "tipo": "abertura",
+      "titulo": "O vigia que entrou",
+      "sub": "Espaço confinado · NR-33",
+      "duracao": 3.2,
+      "quadro": "vazio"
+    },
+    {
+      "tipo": "personagem",
+      "etiqueta": "VIGIA NO POSTO",
+      "legenda": "Na limpeza do tanque, o vigia cuidava da entrada.",
+      "destaques": [
+        "vigia"
+      ],
+      "duracao": 3.8,
+      "quadro": "posto"
+    },
+    {
+      "tipo": "personagem",
+      "alerta": true,
+      "etiqueta": "NÃO RESPONDE!",
+      "legenda": "Lá dentro, o colega caiu e não respondeu.",
+      "destaques": [
+        "caiu"
+      ],
+      "duracao": 3.6,
+      "quadro": "desmaio"
+    },
+    {
+      "tipo": "personagem",
+      "alerta": true,
+      "etiqueta": "POSTO ABANDONADO",
+      "legenda": "O vigia largou o posto e desceu sozinho.",
+      "destaques": [
+        "largou",
+        "posto"
+      ],
+      "duracao": 4.0,
+      "quadro": "entrou"
+    },
+    {
+      "tipo": "personagem",
+      "alerta": true,
+      "etiqueta": "DUAS VÍTIMAS",
+      "legenda": "Sem ar respirável, ele também desmaiou.",
+      "destaques": [
+        "desmaiou"
+      ],
+      "duracao": 3.4,
+      "quadro": "duas_vitimas"
+    },
+    {
+      "tipo": "personagem",
+      "etiqueta": "PERIGO INVISÍVEL",
+      "legenda": "Falta de oxigênio não tem cor nem cheiro.",
+      "destaques": [
+        "oxigênio"
+      ],
+      "duracao": 3.8,
+      "quadro": "atmosfera"
+    },
+    {
+      "tipo": "lista",
+      "modo": "x",
+      "titulo": "O QUE FALTOU",
+      "itens": [
+        "Vigia fixo na entrada",
+        "Acionar o resgate",
+        "Plano de resgate pronto",
+        "Ar monitorado sempre"
+      ],
+      "legenda": "Coragem sem preparo fez a segunda vítima.",
+      "destaques": [
+        "segunda",
+        "vítima"
+      ],
+      "duracao": 4.4,
+      "quadro": "duas_vitimas"
+    },
+    {
+      "tipo": "checklist",
+      "titulo": "VIGIA CERTO",
+      "itens": [
+        "Fica fora, junto à entrada",
+        "Mantém contato com quem está dentro",
+        "Aciona o resgate na emergência",
+        "Não abandona o posto"
+      ],
+      "legenda": "O vigia salva vidas ficando no posto.",
+      "destaques": [
+        "posto"
+      ],
+      "duracao": 4.6,
+      "quadro": "correto"
+    },
+    {
+      "tipo": "norma",
+      "norma": "NR-33",
+      "texto": "O vigia permanece fora do espaço confinado, junto à entrada, em contato permanente com os trabalhadores. Em emergência, aciona a equipe de resgate.",
+      "legenda": "Vigia que entra deixa todos sem proteção.",
+      "destaques": [
+        "entra"
+      ],
+      "duracao": 4.6,
+      "quadro": "vazio"
+    }
+  ],
+  "fechamento": {
+    "frase": "Antes de liberar a entrada, pergunte:",
+    "destaque": "quem fica no posto e quem faz o resgate?"
+  },
+  "legenda_post": "Limpeza do tanque de efluentes. Um trabalhador dentro, o vigia na boca de visita. De repente, o colega caiu e parou de responder. O vigia largou o posto, desceu sozinho para ajudar e também desmaiou. Do lado de fora, não ficou ninguém para pedir socorro.\n\nEm espaço confinado, a falta de oxigênio não tem cor nem cheiro. Quem entra sem preparo para socorrer vira a segunda vítima, e o resgate atrasa justamente porque a única pessoa que deveria acionar a equipe está lá dentro.\n\nA NR-33 define o papel do vigia: permanecer fora do espaço confinado, junto à entrada, em contato permanente com os trabalhadores autorizados e, em emergência, acionar a equipe de resgate. O vigia não pode fazer outras tarefas que comprometam esse dever. E o resgate precisa estar planejado, com equipe treinada e equipamento pronto antes da entrada.\n\nNa sua empresa, o vigia sabe exatamente o que fazer quando alguém para de responder lá dentro? Conta aqui nos comentários.\n\n#NR33 #EspacoConfinado #Vigia #SegurancaDoTrabalho #TST #PrevencaoAtiva #SST",
+  "estilo": "hq"
+}
